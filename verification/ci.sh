@@ -30,18 +30,19 @@ for archive in "$RUNNER_TEMP"/parts/*.7z; do
   rm -- "$archive"
 done
 df -h .
-if [[ "$GITHUB_JOB" == replay ]]; then
-  # Some kernel reductions allocate large temporary terms. On smaller
-  # hosted runners provision scratch swap only for the final replay job.
+# Large proofs can spike memory during elaboration and kernel replay.
+if [[ "$GITHUB_JOB" == replay || "${SECTION:-}" == Dirichlet || "${SECTION:-}" == Paper ]]; then
   free -h
   if (( $(awk '/^MemTotal:|^SwapTotal:/ {total += $2} END {print total}' /proc/meminfo) < 50331648 )); then
     swapfile=$(mktemp "$RUNNER_TEMP/g5-swap.XXXXXX")
     chmod 600 "$swapfile"
-    sudo fallocate -l 40G "$swapfile"
+    sudo fallocate -l 48G "$swapfile"
     sudo mkswap "$swapfile"
     sudo swapon "$swapfile"
     free -h
   fi
+fi
+if [[ "$GITHUB_JOB" == replay ]]; then
   test "$(find .lake/build/lib/lean -name '*.olean' | wc -l)" -eq 5515
   lake env lean --trust=0 --tstack=400000 -j2 --run VerifyTheorems.lean
   lake env lean --trust=0 --tstack=400000 -j2 --run VerifyClosure.lean

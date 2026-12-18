@@ -97,12 +97,9 @@ lemma isMatchingPair_congruence_level {O R n : Type} [CommRing O] [CommRing R] [
         (zero_dvd_iff.1 (h ▸ F A (-r)) ▸ charpoly_dvd_charpoly_aeval_comp _ :)) _))).elim fun Q e
       ↦ ((Dvd.intro_left u (by simpa)).trans (Q.sub_dvd_eval_sub m 0)).imp fun y h ↦ by simpa [←
       eval_map_apply, e, eval_det, sub_eq_iff_eq_add', ι, ← smul_eq_mul_diagonal] using congr(ι $h)
-    simp only [Polynomial.X_mul, Polynomial.eval_mul_X, Polynomial.eval_neg,
-      Polynomial.eval_C, mul_zero, sub_zero, Matrix.det_one, neg_mul, sub_neg_eq_add,
-      ← smul_eq_mul_diagonal] at d
     have hdet (r : O[X]) :
         (1 + m • aeval (v • (A - 1)) r).det = 1 + (algebraMap O R) (M * w r) := by
-      rw [map_mul, ← algebraMap_smul R]
+      rw [map_mul]
       exact d r
     have hprod :
         (1 + m • aeval (v • (A - 1)) z').det *
