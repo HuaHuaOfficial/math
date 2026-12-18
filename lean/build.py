@@ -74,9 +74,15 @@ def prepare():
     return modules
 
 
-def section(lib):
-    name = lib["name"]
-    return name if name in ("Modularity", "Dirichlet", "Progressions") else "Paper"
+def sections(modules):
+    """Identify the subgraph that can be built before the three upstream libraries."""
+    result = {}
+    for name, (imports, _, _, lib) in modules.items():
+        group = lib["name"]
+        if group not in ("Modularity", "Dirichlet", "Progressions"):
+            group = "Independent" if all(result[m] == "Independent" for m in imports) else "Paper"
+        result[name] = group
+    return result
 
 
 def compile_range(modules, start, end, jobs):
@@ -125,7 +131,7 @@ if __name__ == "__main__":
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compile", action="store_true", help="build after checking the inventory")
-    parser.add_argument("--section", choices=["Modularity", "Dirichlet", "Progressions", "Paper"])
+    parser.add_argument("--section", choices=["Independent", "Modularity", "Dirichlet", "Progressions", "Paper"])
     parser.add_argument("--start", type=int, default=0, help="first module index (zero-based)")
     parser.add_argument("--end", type=int, help="exclusive upper bound")
     parser.add_argument("-j", type=int, default=2, help="maximum concurrent Lean processes")
@@ -133,7 +139,8 @@ if __name__ == "__main__":
     project = prepare()
     if args.compile:
         if args.section:
-            chosen = {n: row for n, row in project.items() if section(row[3]) == args.section}
+            assigned = sections(project)
+            chosen = {n: row for n, row in project.items() if assigned[n] == args.section}
             for n, (imports, *_) in chosen.items():
                 for dep in imports - chosen.keys():
                     require((OUT / relative(dep).with_suffix(".olean")).is_file(),

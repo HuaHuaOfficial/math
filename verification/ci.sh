@@ -31,7 +31,7 @@ for archive in "$RUNNER_TEMP"/parts/*.7z; do
 done
 df -h .
 # Large proofs can spike memory during elaboration and kernel replay.
-if [[ "$GITHUB_JOB" == replay || "${SECTION:-}" == Dirichlet || "${SECTION:-}" == Paper ]]; then
+if [[ "$GITHUB_JOB" == replay || "${SECTION:-}" == Dirichlet || "${SECTION:-}" == Paper || "${SECTION:-}" == Independent ]]; then
   free -h
   if (( $(awk '/^MemTotal:|^SwapTotal:/ {total += $2} END {print total}' /proc/meminfo) < 50331648 )); then
     swapfile=$(mktemp "$RUNNER_TEMP/g5-swap.XXXXXX")

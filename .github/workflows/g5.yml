@@ -118,11 +118,52 @@ jobs:
     env: {SECTION: Progressions, FIRST: "84", LIMIT: "109", WORKERS: "2"}
     steps: *extend
 
+  independent_1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env: {SECTION: Independent, FIRST: "0", LIMIT: "450", WORKERS: "3"}
+    steps: *initial
+
+  independent_2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [independent_1]
+    env: {SECTION: Independent, FIRST: "450", LIMIT: "900", WORKERS: "3"}
+    steps: *extend
+
+  independent_3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [independent_2]
+    env: {SECTION: Independent, FIRST: "900", LIMIT: "1350", WORKERS: "3"}
+    steps: *extend
+
+  independent_4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [independent_3]
+    env: {SECTION: Independent, FIRST: "1350", LIMIT: "1800", WORKERS: "3"}
+    steps: *extend
+
+  independent_5:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [independent_4]
+    env: {SECTION: Independent, FIRST: "1800", LIMIT: "2250", WORKERS: "3"}
+    steps: *extend
+
+  independent_6:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [independent_5]
+    env: {SECTION: Independent, FIRST: "2250", LIMIT: "2694", WORKERS: "3"}
+    steps: *extend
+
   paper_1:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    needs: [modularity_4, dirichlet_4, progressions_4]
-    env: {SECTION: Paper, FIRST: "0", LIMIT: "480", WORKERS: "3"}
+    needs: [modularity_4, dirichlet_4, progressions_4, independent_6]
+    env: {SECTION: Paper, FIRST: "0", LIMIT: "195", WORKERS: "3"}
     steps: &combine
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -142,45 +183,10 @@ jobs:
           retention-days: 5
           overwrite: true
 
-  paper_2:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 350
-    needs: [paper_1]
-    env: {SECTION: Paper, FIRST: "480", LIMIT: "960", WORKERS: "3"}
-    steps: *combine
-
-  paper_3:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 350
-    needs: [paper_2]
-    env: {SECTION: Paper, FIRST: "960", LIMIT: "1440", WORKERS: "3"}
-    steps: *combine
-
-  paper_4:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 350
-    needs: [paper_3]
-    env: {SECTION: Paper, FIRST: "1440", LIMIT: "1920", WORKERS: "3"}
-    steps: *combine
-
-  paper_5:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 350
-    needs: [paper_4]
-    env: {SECTION: Paper, FIRST: "1920", LIMIT: "2400", WORKERS: "3"}
-    steps: *combine
-
-  paper_6:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 350
-    needs: [paper_5]
-    env: {SECTION: Paper, FIRST: "2400", LIMIT: "2889", WORKERS: "3"}
-    steps: *combine
-
   replay:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
-    needs: [paper_6]
+    needs: [paper_1]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

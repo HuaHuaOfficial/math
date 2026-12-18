@@ -68,8 +68,10 @@ order. Resume only at a completed batch boundary. A fresh build starts at zero.
 
 The [workflow](../.github/workflows/g5.yml) starts on relevant pushes to
 `lean/reproducible-g5` and supports manual dispatch once present on the
-default branch. The modularity, Dirichlet and progression sections can run
-in parallel. Their outputs feed the paper section. Each batch uses a fresh
+default branch. Four sections build concurrently. Modularity (1,722 modules), Dirichlet (795),
+arithmetic progressions (109) and the independent project subgraph (2,694)
+do not import one another. The last 195 modules join their outputs. The
+partition is computed from the checked import graph. Each batch uses a fresh
 Ubuntu runner and only downloads intermediate project artifacts from the
 same run. The final job counts the compiled modules and runs both checkers.
 Inspect the [run for the exact commit](https://github.com/HuaHuaOfficial/math/actions/workflows/g5.yml)
