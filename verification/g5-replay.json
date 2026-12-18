@@ -1,0 +1,69 @@
+{
+  "started": "2026-12-18T13:57:22+08:00",
+  "verified": "2026-12-18T14:01:30+08:00",
+  "status": "KERNEL_REPLAYED",
+  "lock": "ad07c177b6a3e683534ef816a4ff64b7c3b2e90b4b524cdbf63f60c387fc8697",
+  "external": "974230bdeaf0b6741db43e34f206f89ab42023e7c85d12ab67c3644e0ea7c758",
+  "source_names": "7bf12904c23ea31d8c0df2979cf7a39ac9650e154d749b0e6465c894e114e522",
+  "density_checker": "9fa72498e22178047eb476ca02b5da7bbb0f1d660f9bcfe753b8d92239070234",
+  "input_index": "51c3cb9242cb1891da3bd4324a5916bcb6ec3eeb4db56efa5b4fed6f56bcfc68",
+  "script": "49cc7cea46c10c641d8f94cea3d097458166ac8f63e3e0bd54f746a9a2b2cbcd",
+  "terminal_manifest": "578f0d4100cf9c8c47b988ad8507ab11a91347989192dc4d7c2433b2a52c259c",
+  "public_names": {
+    "modules": 1,
+    "constants": 25,
+    "safe": 25,
+    "reached": 323725,
+    "axioms": "Quot.sound, Classical.choice, propext",
+    "trace": [
+      "ReciprocalSums.theorem_1_2 reaches ReciprocalSums.theorem_1_3",
+      "ReciprocalSums.theorem_1_2 reaches Reciprocal.original_four_family",
+      "ReciprocalSums.theorem_1_2 reaches Reciprocal.threshold_lower",
+      "ReciprocalSums.theorem_1_3 reaches DotsLift.Cloud.full_extension",
+      "ReciprocalSums.theorem_1_3 reaches ReciprocalSums.unique_endpoints",
+      "ReciprocalSums.theorem_1_3 reaches ReciprocalSums.product_density",
+      "ReciprocalSums.theorem_1_3 reaches ReciprocalSums.product_range"
+    ],
+    "replay_log": "be0e8c7df03d682dff5ae5aafa83309dca1768bd7915b5ca980373080aadd8c4",
+    "checker": "614ba4ae202de6f5dad1b0177c83537e3aabd2d9e6d46a75c76d38d97ee13391",
+    "condition": "CLOSED",
+    "source": "Projects/G5/Lean/ReciprocalSums.lean",
+    "sha256": "3839a322521fec54b1dd4e80a0dd16567c990c420ce6fa9ba5f4e0cd1c5ee9ad",
+    "object": "1c07beaea9160e7ce9ada9f82e2a2f2089e89ef5b6367cdb9da2fa1b2291f7e9",
+    "compile_log": "af494bbcd4709ed77459274ed58837399ec0797aba529de7a80b56ac4dcca878",
+    "prerequisites": {
+      "RationalLevelSets.olean": "2b2b53df6229937d12eb41045aa23c3e9063134fec555cba9409b2ade0ef3611",
+      "G5Boundary.olean": "62cb52a49a43113dc3db7b12b41d45e4ab09cb975696ba34ed6cdcd612a34b21"
+    },
+    "namespace": "ReciprocalSums",
+    "density": {
+      "RationalRangesAndDensity.olean": "15a4e7a04ac99cb2a5fc77d7ffcfbef105f39dac352cd720cd5d465f003bef60",
+      "RationalLevelSets.olean": "2b2b53df6229937d12eb41045aa23c3e9063134fec555cba9409b2ade0ef3611",
+      "density-replay.log": "15546f68a8f050b79badceddcaa56ece0e23385136cea02ae064b6808256a1d1"
+    }
+  },
+  "conditional": {
+    "modules": 414,
+    "constants": 6730,
+    "safe": 6706,
+    "reached": 104868,
+    "axioms": "Quot.sound, Classical.choice, propext",
+    "trace": [
+      "DotsSource.paper reaches DotsSigns.triangular: true",
+      "DotsSource.paper reaches DotsSigns.Table.gamma_column: true",
+      "DotsSource.paper reaches DotsSigns.Table.negative: true",
+      "DotsSource.paper reaches DotsSigns.Table.smallD: true",
+      "DotsSource.paper reaches DotsFiveTerm.shift_obstruction: true",
+      "DotsSource.paper reaches DotsFiveTerm.norm_discriminant: true",
+      "DotsSource.paper reaches DotsChoice.exists_shift: true"
+    ],
+    "replay_log": "234d43038fc0cdc3617b07acbf76c29db624cf2337fd43a90d1c293b84dbb9fc",
+    "checker": "8bca5ab77b03e121e77e7cc2b10f489680c746886c0a78df0b0a650bb1c5050a",
+    "condition": "CONDITIONAL",
+    "source": "Projects/G5/Sources/Literature/ProofFromLiterature.lean",
+    "sha256": "b934d82ee6ca576aecf4afdaa165049cbfe2a2214e96b1e88491ec4aff8e00cd",
+    "object": "fc7b55973ba8122f0ad75a96f09aad116b37aad53ab2b0890cc799533154e461",
+    "compile_log": "f75527086c8983eb478a70eeb6269c5ba3f375a1c279b79e9e6953d9f810b154",
+    "fresh_sources": 1
+  }
+}

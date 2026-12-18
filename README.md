@@ -1,0 +1,13 @@
+# Math
+
+## Rational values of two symmetric sums and the five-variable threshold
+
+Jianhua Yang · Preprint dated 18 December 2026.
+
+[Read the paper (PDF)](paper/manuscript.pdf) · [LaTeX source](paper/manuscript.tex) · [Formalization status](verification/reproduce.md)
+
+First public preprint. Peer review is pending. Independent verification and mathematical feedback are welcome.
+
+The preprint studies positive integer representations by symmetric reciprocal sums. Its main results establish the five-variable threshold, the exact rational ranges for five or more variables, and density of normalized primitive solutions with pairwise distinct coordinates above the lower endpoint.
+
+The paper presents a mathematical argument and describes a separate Lean formalization of its main theorems. The initial release includes the manuscript, the Lean statements and proofs at the paper's main entry point, and recorded verification results. The complete portable dependency tree and independent cold-build instructions are forthcoming.

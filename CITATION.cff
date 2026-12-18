@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the preprint."
+title: "Rational values of two symmetric sums and the five-variable threshold"
+authors:
+  - family-names: Yang
+    given-names: Jianhua
+version: 1.0.0
+date-released: 2026-12-18
+repository-code: "https://github.com/HuaHuaOfficial/math"
+type: software
+preferred-citation:
+  type: unpublished
+  title: "Rational values of two symmetric sums and the five-variable threshold"
+  authors:
+    - family-names: Yang
+      given-names: Jianhua
+  year: 2026
+  url: "https://github.com/HuaHuaOfficial/math/releases/tag/v1.0.0"

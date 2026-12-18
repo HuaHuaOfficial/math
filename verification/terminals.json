@@ -1,0 +1,21 @@
+{
+  "status": "LIVE_SIGNATURE_AUDIT",
+  "checked": "2026-12-18T12:55:17+08:00",
+  "main": "ca429add4938253c02836a4e7efc9a10c9fa985434bc81a913217affbb12515a",
+  "manifest": "578f0d4100cf9c8c47b988ad8507ab11a91347989192dc4d7c2433b2a52c259c",
+  "expressions": {
+    "OAI.NumberTheory.Transcendence.Modularity.EC.ModularityTheorem.assembled": "23711e67c382175d7883d25249ada69c5c796d7c329ee13fa175ab6d06185701",
+    "DotsExact.Verified.exact_full": "352541acb72042a8ad0eda0ab402256c35046699cce4517c5f69990bc4779a92",
+    "DotsExact.Verified.exact_original": "a441f6a11ec087d7690ca71c16e4b0179729b253abcc384b30572f4767caa3ef",
+    "DotsExact.Verified.integer_five": "d696f9999c15aa0bc7fc8af01c6880a7eb460623bc23a60bcbd8c36710df8c5f",
+    "DotsExact.Verified.upper": "d8efe40d776852cfa4560284601fdaaacee35836f50c3df0706e8ef12109e33e",
+    "DotsExact.Verified.threshold": "cf732ae19b5219dc550121f15eff5598713b2759883dfb3fc709b248acc2edc8",
+    "DotsLift.CrossPrime.Triad.unjam": "4c4a973f2ebfd001bf56b1b7166a5beeef1fe0660389b42d138e1f9b6309668c",
+    "DotsLift.CrossPrime.Triad.stiff_achieved": "d390ac809fa3d2b6de9e19c84987e0693bd5fd93d34ef309ab39c650c54c4f31",
+    "DotsLift.CrossPrime.Triad.Packet.true_chart": "89af20b18868b2e261d60de72874de32ce1e508b54b9ee66d2aab2889a0d62d5",
+    "DotsLift.CrossPrime.Triad.Packet.point_and_rank": "129add78e2e48d80da41b2cd6be20f3c690f9094caad27b9d7914e033e302291",
+    "DotsLift.Cloud.full_extension": "f236807aec4dbbb62ee4a7bc873063de020ec978734e807dcd80dde80bd66194",
+    "DotsLift.Cloud.exact_dense": "c73322fce39f61e9b751ea7d4360ab01d2a331b706d1aee6a5e94b7282baa5f9",
+    "DotsLift.Cloud.exact_mean_dense": "b270e33fa506b1cbc0289eee5f2abc241c207941be0c3a6afebd192d96a4487c"
+  }
+}
