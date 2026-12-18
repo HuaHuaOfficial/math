@@ -1,0 +1,193 @@
+name: G5 source build and kernel replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [lean/reproducible-g5]
+    paths: ['lean/**', '.github/workflows/g5.yml', 'verification/ci.sh']
+permissions:
+  contents: read
+
+jobs:
+  modularity_1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env: {SECTION: Modularity, FIRST: "0", LIMIT: "435", WORKERS: "3"}
+    steps: &initial
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash verification/ci.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: objects-${{ env.SECTION }}-${{ github.job }}
+          path: ${{ runner.temp }}/${{ github.job }}.7z
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+          overwrite: true
+
+  modularity_2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [modularity_1]
+    env: {SECTION: Modularity, FIRST: "435", LIMIT: "865", WORKERS: "3"}
+    steps: &extend
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: 'objects-${{ env.SECTION }}-*'
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+      - run: bash verification/ci.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: objects-${{ env.SECTION }}-${{ github.job }}
+          path: ${{ runner.temp }}/${{ github.job }}.7z
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+          overwrite: true
+
+  modularity_3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [modularity_2]
+    env: {SECTION: Modularity, FIRST: "865", LIMIT: "1295", WORKERS: "3"}
+    steps: *extend
+
+  modularity_4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [modularity_3]
+    env: {SECTION: Modularity, FIRST: "1295", LIMIT: "1722", WORKERS: "3"}
+    steps: *extend
+
+  dirichlet_1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env: {SECTION: Dirichlet, FIRST: "0", LIMIT: "200", WORKERS: "3"}
+    steps: *initial
+
+  dirichlet_2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [dirichlet_1]
+    env: {SECTION: Dirichlet, FIRST: "200", LIMIT: "400", WORKERS: "3"}
+    steps: *extend
+
+  dirichlet_3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [dirichlet_2]
+    env: {SECTION: Dirichlet, FIRST: "400", LIMIT: "600", WORKERS: "3"}
+    steps: *extend
+
+  dirichlet_4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [dirichlet_3]
+    env: {SECTION: Dirichlet, FIRST: "600", LIMIT: "795", WORKERS: "3"}
+    steps: *extend
+
+  progressions_1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env: {SECTION: Progressions, FIRST: "0", LIMIT: "28", WORKERS: "2"}
+    steps: *initial
+
+  progressions_2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [progressions_1]
+    env: {SECTION: Progressions, FIRST: "28", LIMIT: "56", WORKERS: "2"}
+    steps: *extend
+
+  progressions_3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [progressions_2]
+    env: {SECTION: Progressions, FIRST: "56", LIMIT: "84", WORKERS: "2"}
+    steps: *extend
+
+  progressions_4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [progressions_3]
+    env: {SECTION: Progressions, FIRST: "84", LIMIT: "109", WORKERS: "2"}
+    steps: *extend
+
+  paper_1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [modularity_4, dirichlet_4, progressions_4]
+    env: {SECTION: Paper, FIRST: "0", LIMIT: "480", WORKERS: "3"}
+    steps: &combine
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: 'objects-*'
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+      - run: bash verification/ci.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: objects-${{ env.SECTION }}-${{ github.job }}
+          path: ${{ runner.temp }}/${{ github.job }}.7z
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+          overwrite: true
+
+  paper_2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [paper_1]
+    env: {SECTION: Paper, FIRST: "480", LIMIT: "960", WORKERS: "3"}
+    steps: *combine
+
+  paper_3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [paper_2]
+    env: {SECTION: Paper, FIRST: "960", LIMIT: "1440", WORKERS: "3"}
+    steps: *combine
+
+  paper_4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [paper_3]
+    env: {SECTION: Paper, FIRST: "1440", LIMIT: "1920", WORKERS: "3"}
+    steps: *combine
+
+  paper_5:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [paper_4]
+    env: {SECTION: Paper, FIRST: "1920", LIMIT: "2400", WORKERS: "3"}
+    steps: *combine
+
+  paper_6:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [paper_5]
+    env: {SECTION: Paper, FIRST: "2400", LIMIT: "2889", WORKERS: "3"}
+    steps: *combine
+
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [paper_6]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: 'objects-*'
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+      - run: bash verification/ci.sh
