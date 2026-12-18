@@ -4,6 +4,8 @@
 
 Jianhua Yang · Preprint dated 18 December 2026.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25372725.svg)](https://doi.org/10.5281/zenodo.25372725) · [Zenodo preprint](https://zenodo.org/records/25372725)
+
 [Read the paper (PDF)](paper/manuscript.pdf) · [LaTeX source](paper/manuscript.tex) · [Formalization status](verification/reproduce.md)
 
 First public preprint. Peer review is pending. Independent verification and mathematical feedback are welcome.

@@ -15,4 +15,5 @@ preferred-citation:
     - family-names: Yang
       given-names: Jianhua
   year: 2026
-  url: "https://github.com/HuaHuaOfficial/math/releases/tag/v1.0.0"
+  doi: "10.5281/zenodo.25372725"
+  url: "https://doi.org/10.5281/zenodo.25372725"
