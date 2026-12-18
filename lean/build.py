@@ -76,6 +76,8 @@ def prepare():
 
 def section(lib):
     name = lib["name"]
+    if name == "DirichletDefault":
+        return "Dirichlet"
     return name if name in ("Modularity", "Dirichlet", "Progressions") else "Paper"
 
 
