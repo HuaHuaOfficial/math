@@ -1,0 +1,248 @@
+import DotsCTWord
+import DotsCTOctave
+
+/-!
+# Two actual copies of the quartic lower bound
+
+Reverse the coefficient order into the true board. This constructs
+a subspace, not merely a formal two-torsion quotient. On this
+subspace U is zero, and the old and new inertia probes from the
+same Hinged witness must separate all T translates.
+-/
+set_option autoImplicit false
+set_option maxHeartbeats 650000
+noncomputable section
+namespace DotsCT.Spread
+open AstraSelmer DotsCurve G5.AstraFrob G5.AstraOnePlace AstraRay
+open AstraResidual AstraTame DotsCurve.Tower PowerSeries Filter
+open DotsCT.First (away Separated OddPlaces)
+open DotsCT.Wires DotsCT.Nine NumberField
+open scoped Classical Topology
+
+variable {K : IntermediateField ℚ AA} {ι : AA ≃ₐ[K] Ω K}
+    {ρ : Γ K →* K.fixingSubgroup} {m : ℚ} {ε : ℚ} {S : Finset ℕ}
+    {θ : K.fixingSubgroup →* G5.AstraOnePlace.Dyadic}
+    {a b n k p d N r : ℕ} {F : K →+* ℚ_[2]} {s v : Γ K → ℕ}
+    (z : Sample k ε m)
+
+abbrev Sheets (r : ℕ) (s : Γ K → ℕ) (ρ : Γ K →* K.fixingSubgroup)
+    (N : ℕ) (F : K →+* ℚ_[2]) :=
+  Bool → Tame.Scalar r (fun σ => AstraTame.twist (s σ)) ρ N F
+
+variable (x : Sheets r s ρ N F)
+
+def line (σ : Γ K) (i : ℕ) : GeomTwo m :=
+  if i≤r then (signs z).symm (fun w => coeff (r-i) ((x w).val σ)) else 0
+
+theorem line_high (σ : Γ K) {i : ℕ} (hi : r < i) : line z x σ i=0 := by
+  rw [line,ite_eq_right (not_le.mpr hi)]
+
+theorem line_get (σ : Γ K) (w : Bool) {i : ℕ} (hi : i≤r) :
+    signs z (line z x σ i) w = coeff (r-i) ((x w).val σ) := by
+  rw [line,ite_eq_left hi,AddEquiv.apply_symm_apply]
+
+theorem line_zero {σ : Γ K} (hz : ∀ w : Bool, (x w).val σ=0) (i : ℕ) :
+    line z x σ i=0 := by
+  apply (signs z).injective
+  funext w
+  by_cases hi : i≤r
+  · rw [line_get _ _ _ _ hi,hz,map_zero,map_zero]; rfl
+  rw [line_high _ _ _ (not_le.mp hi)]
+
+theorem line_local (i : ℕ) : Loc (fun σ => line z x σ i) := by
+  intro σ
+  have he := eventually_all.mpr (fun w : Bool =>
+    ((x w).property.1 (r-i) (Nat.sub_le r i)).1 σ)
+  filter_upwards [he] with τ ht
+  unfold line
+  have hh : (fun w => coeff (r-i) ((x w).val τ))=(fun w => coeff (r-i) ((x w).val σ)) :=
+    funext ht
+  rw [hh]
+
+theorem line_coc (h : r≤b) (σ τ : Γ K) (i : ℕ) :
+    line z x (σ*τ) i = line z x σ i +
+      ∑ j ∈ Finset.range (b+1), (s σ).choose j • line z x τ (i+j) := by
+  by_cases hi : i≤r
+  · apply (signs z).injective
+    funext w
+    rw [map_add,Pi.add_apply,map_sum,Finset.sum_apply,
+      line_get _ _ _ _ hi,line_get _ _ _ _ hi,
+      ((x w).property.1 (r-i) (Nat.sub_le _ _)).2 σ τ,map_add,coeff_mul]
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun j l =>
+      coeff j (AstraTame.twist (s σ)) * coeff l ((x w).val τ))]
+    congr 1
+    rw [←Finset.sum_subset (Finset.range_mono
+      (show r-i+1≤b+1 by omega)) (f:=fun j =>
+        signs z ((s σ).choose j • line z x τ (i+j)) w) (by
+          intro j _ hj
+          rw [Finset.mem_range] at hj
+          rw [line_high _ _ _ (by omega),smul_zero,map_zero,Pi.zero_apply])]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    rw [Finset.mem_range] at hj
+    rw [map_nsmul,Pi.smul_apply,nsmul_eq_mul,twist_at,
+      line_get _ _ _ _ (by omega),show r-(i+j)=r-i-j by omega]
+  have hz : ∀ j, line z x τ (i+j)=0 := fun j => line_high _ _ _ (by omega)
+  simp only [line_high z x (σ*τ) (not_le.mp hi),line_high z x σ (not_le.mp hi),
+    hz,smul_zero,Finset.sum_const_zero,add_zero]
+
+def slab (σ : Γ K) : Board m := fun i j =>
+  if j=0 then (line z x σ i).val else 0
+
+theorem slab_zero {σ : Γ K} (hz : ∀ w : Bool, (x w).val σ=0) :
+    slab z x σ=0 := by
+  funext i j
+  simp [slab,line_zero z x hz]
+
+theorem slab_two (σ : Γ K) (i j : ℕ) :
+    (2:ℕ) • slab z x σ i j=0 := by
+  unfold slab
+  split
+  · exact (line z x σ i).property
+  exact smul_zero _
+  
+theorem slab_wave (v : Γ K → ℕ) (n : ℕ) (h : r≤b) (σ τ : Γ K) :
+    slab z x (σ*τ)=slab z x σ + wave ρ s v b n σ (slab z x τ) := by
+  funext i j
+  rw [Pi.add_apply,Pi.add_apply,wave_apply]
+  have he (k : ℕ) :
+      (∑ l ∈ Finset.range (n+1), (v σ).choose l •
+          act m (ρ σ).val (slab z x τ (i+k) (j+l)))=slab z x τ (i+k) j := by
+    rw [Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.succ_pos n)),
+      Nat.choose_zero_right,one_smul,Nat.add_zero]
+    · exact geom_fixed_of_two z.gates.1.ne' z.gates.2.1.ne _
+        (by rw [←two_smul ℕ];exact slab_two _ _ _ _ _) _
+    intro l _ hl
+    rw [slab,ite_eq_right (show ¬j+l=0 by omega),act_zero,smul_zero]
+  simp only [he]
+  by_cases hj : j=0
+  · subst j
+    have hc := congrArg (byTwo (Geom m)).ker.subtype (line_coc z x h σ τ i)
+    rw [map_add,map_sum] at hc
+    simp only [map_nsmul] at hc
+    simp only [slab]
+    exact hc
+  simp only [slab,ite_eq_right hj,smul_zero,Finset.sum_const_zero,add_zero]
+
+def mount (v : Γ K → ℕ) (n : ℕ) (ha : 0<a) (hb : r≤b) :
+    Strict m ρ s v (away ρ N) F a b n :=
+  ⟨slab z x,by
+    refine ⟨?_,?_,?_,fun σ hσ => slab_zero z x (fun w => (x w).property.2.1 σ hσ),
+      fun σ => slab_zero z x (fun w => (x w).property.2.2.1 σ),slab_wave z x v n hb⟩
+    · intro σ i j
+      rw [show (2:ℕ)^a=2^(a-1)*2 by rw [←pow_succ,Nat.sub_add_cancel ha],mul_smul,slab_two,smul_zero]
+    · intro σ i j hij
+      by_cases hj : j=0
+      · simp [slab,line_high z x σ (show r < i by omega)]
+      simp only [slab,ite_eq_right hj]
+    intro i j σ
+    filter_upwards [line_local z x i σ] with τ ht
+    change slab z x τ i j=slab z x σ i j
+    rw [slab,slab,ht]⟩
+
+theorem mount_killed (v : Γ K → ℕ) (n : ℕ) (ha : 0<a) (hb : r≤b) :
+    (2:ℕ) • mount z x v n ha hb=0 := by
+  apply Subtype.ext
+  funext σ i j
+  exact slab_two _ _ _ _ _
+
+theorem mount_u (v : Γ K → ℕ) (n : ℕ) (ha : 0<a) (hb : r≤b) :
+    U (mount z x v n ha hb)=0 := by
+  apply Subtype.ext
+  funext σ i j
+  rw [u_apply]
+  change slab z x σ i (j+1)=0
+  rw [slab,ite_eq_right (Nat.succ_ne_zero j)]
+
+theorem mount_injective (v : Γ K → ℕ) (n : ℕ) (ha : 0<a) (hb : r≤b) :
+    Function.Injective (fun x : Sheets r s ρ N F => mount z x v n ha hb) := by
+  intro x y h
+  funext w
+  apply Subtype.ext
+  funext σ
+  ext i
+  by_cases hi : i≤r
+  · have hv : (line z x σ (r-i)).val=(line z y σ (r-i)).val :=
+      congrArg (fun c : Strict m ρ s v (away ρ N) F a b n => c.val σ (r-i) 0) h
+    have hh := congrArg (fun l => signs z l w) (show line z x σ (r-i)=line z y σ (r-i)
+      from Subtype.ext hv)
+    change signs z (line z x σ (r-i)) w=signs z (line z y σ (r-i)) w at hh
+    rwa [line_get _ _ _ _ (Nat.sub_le _ _),line_get _ _ _ _ (Nat.sub_le _ _),
+      Nat.sub_sub_self hi] at hh
+  exact ((x w).property.2.2.2 σ i (not_le.mp hi)).trans
+    ((y w).property.2.2.2 σ i (not_le.mp hi)).symm
+
+section Volume
+open DotsCT.Glue DotsCT.Tame G5.AstraTate
+
+variable {J : Type} [Fintype J] [DecidableEq J]
+
+omit [DecidableEq J] in
+theorem sheets_finite (ha : 0<a) (hb : r≤b)
+    (l : J → Dual.Char (Strict m ρ s v (away ρ N) F a b n))
+    (hs : Wing.Sees (shifts m ρ s v (away ρ N) F a b n) l)
+    (z : Sample k ε m) :
+    Finite (Tame.Scalar r (fun σ => AstraTame.twist (s σ)) ρ N F) := by
+  have ho : Finite (Sheets r s ρ N F) :=
+    Volume.finite _ l hs (fun y => mount z y v n ha hb)
+      (mount_injective z v n ha hb) (fun y => mount_killed z y v n ha hb)
+      (fun y => mount_u z y v n ha hb)
+  exact Finite.of_injective (fun y => (fun _ : Bool => y) : _ → Sheets r s ρ N F)
+    (fun _ _ h => congrFun h false)
+
+theorem sheet_volume (ha : 0<a) (hb : r≤b) (z : Sample k ε m)
+    (l : J → Dual.Char (Strict m ρ s v (away ρ N) F a b n))
+    (hs : Wing.Sees (shifts m ρ s v (away ρ N) F a b n) l)
+    {e : ℕ}
+    (hc : 2^e ≤ Nat.card (Tame.Scalar r (fun σ => AstraTame.twist (s σ)) ρ N F))
+    (R : Matrix J J Sheet)
+    (hr : ∀ j y, Wing.row (shifts m ρ s v (away ρ N) F a b n) l (R j) y=0) :
+    (X:PS)^(2*e) ∣ under (edge R.det) := by
+  let : Finite (Tame.Scalar r (fun σ => AstraTame.twist (s σ)) ρ N F) :=
+    sheets_finite ha hb l hs z
+  let := Fintype.ofFinite (Tame.Scalar r (fun σ => AstraTame.twist (s σ)) ρ N F)
+  have h : 2^(2*e) ≤ Nat.card (Sheets r s ρ N F) := by
+    unfold Sheets
+    rw [mul_comm 2 e,pow_mul,Nat.card_eq_fintype_card,Fintype.card_fun,Fintype.card_bool]
+    rw [Nat.card_eq_fintype_card] at hc
+    exact Nat.pow_le_pow_left hc 2
+  exact Volume.bound _ l hs (fun y => mount z y v n ha hb) (mount_injective z v n ha hb)
+    (fun y => mount_killed z y v n ha hb) (fun y => mount_u z y v n ha hb) h R hr
+
+variable {L : IntermediateField ℚ AA} [NumberField L]
+
+/-- The t-edge has degree at least the old label count plus sixteen on
+every determinant of genuine simultaneous relations, irrespective of
+the choice of those relations. The auxiliary place is the same p. -/
+theorem board_volume [NumberField K] [Algebra.IsQuadraticExtension ℤ (𝓞 K)]
+    [K.fixingSubgroup.Normal] {δ ω : 𝓞 K}
+    (he : Intertwines ι ρ) (hρ : Continuous ρ)
+    (hθ : Visible K.fixingSubgroup S θ) (hK : K.fixingSubgroup.index=2)
+    (hop : IsOpen (K.fixingSubgroup : Set GI)) (hz : Separated ρ F) (hn : 2≤n)
+    (hl : First.Cut ρ (bit ρ θ) L)
+    (hd : d.Prime) (hm : d%16=7)
+    (hδ : δ^2= -(d:𝓞 K)) (hw : 2*ω=1+δ)
+    (hb : K.fixingSubgroup=G5.AstraFrob.base (algebraMap (𝓞 K) ZI δ))
+    (hN : N≠0) (hp : p.Prime) (ho : ¬p∣2) (hp' : ¬p∣d) (hf : ¬p∣N)
+    (y : K.fixingSubgroup) (hfr : AbsoluteFrob p y.val) (hv : shave 2 (θ y)=1)
+    (ha : 0<a) (hB : 3≤b) (z : Sample k ε m)
+    (l : J → Dual.Char (Strict m ρ (Artin.project (dir ρ θ n)) v (away ρ (N*p)) F a b r))
+    (hs : Wing.Sees (shifts m ρ (Artin.project (dir ρ θ n)) v (away ρ (N*p)) F a b r) l)
+    (R : Matrix J J Sheet)
+    (hr : ∀ j u, Wing.row (shifts m ρ (Artin.project (dir ρ θ n)) v
+      (away ρ (N*p)) F a b r) l (R j) u=0) :
+    (X:PS)^(2*Nat.card (OddPlaces L N)+16) ∣ under (edge R.det) := by
+  let : Finite (Tame.Scalar 3 (series (dir ρ θ n)) ρ (N*p) F) :=
+    sheets_finite ha hB l hs z
+  have hc := Quartet.actual_size he hρ hθ hK hop hz hn hl hd hm hδ hw hb hN hp ho hp' hf y hfr hv
+  rw [show 2*Nat.card (OddPlaces L N)+16=2*(Nat.card (OddPlaces L N)+8) by omega]
+  exact sheet_volume ha hB z l hs hc R hr
+
+end Volume
+end DotsCT.Spread
+#print axioms DotsCT.Spread.line_coc
+#print axioms DotsCT.Spread.slab_wave
+#print axioms DotsCT.Spread.mount_injective
+#print axioms DotsCT.Spread.sheets_finite
+#print axioms DotsCT.Spread.sheet_volume
+#print axioms DotsCT.Spread.board_volume
+end

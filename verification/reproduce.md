@@ -1,13 +1,84 @@
-# Formalization and verification
+# Reproducing the Lean proofs
 
-The author reports a successful local Lean 4.36.0 kernel replay using Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
+The two targets are `ReciprocalSums.theorem_1_2` and `ReciprocalSums.theorem_1_3`.
+Start in a fresh checkout of this revision. Use Git, Python 3.11 or later and
+[elan](https://github.com/leanprover/elan) with its bin directory on PATH.
+Use a short checkout path on Windows. The first run needs network access for
+Lean 4.36.0 and the nine packages pinned in [lake-manifest.json](../lean/lake-manifest.json).
+Mathlib is pinned to `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 
-- Theorem 1.2: ReciprocalSums.theorem_1_2.
-- Theorem 1.3: ReciprocalSums.theorem_1_3.
-- The recorded axiom set is propext, Classical.choice, and Quot.sound.
-- The paper's general quantitative Theorems 6.1 and 10.1 have no equivalent complete Lean statement in this release.
-- The separate literature-based formalization retains four explicit literature inputs. The main theorem statements use the alternative closed formalization.
+## From source
 
-The local verification record states that 795 compact GRH source modules and 176 affected downstream modules passed the end-to-end verification. The paper entry replay covers 25 safe declarations. The underlying compact GRH work is based on Levent Alpoge with Claude, https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact.
+On Linux, run the following from the repository root. On Windows, replace
+`python3` with `python` and use Git Bash for the optional checksum command.
 
-The JSON files in this directory record the author's local verification. They are provided for inspecting the results. The three Lean files are the paper entry point and its checker; they import additional locally verified modules absent from the initial public snapshot. A complete independent checkout build is therefore not yet available. The paper's general quantitative theorems and the independent mathematical review remain outside this recorded formal verification.
+```sh
+sha256sum --quiet -c SHA256SUMS
+cd lean
+python3 build.py
+lake exe cache get
+lake env python3 build.py --compile -j 2
+lake env lean --trust=0 --tstack=400000 -j2 --run VerifyTheorems.lean
+lake env lean --trust=0 --tstack=400000 -j2 --run VerifyClosure.lean
+```
+
+The cache command obtains public Mathlib build products. No precompiled
+project objects are required. Leave the lockfile in place and avoid `lake update`.
+If the public cache is unavailable, `lake build Mathlib` can build the pinned
+external library locally. Allow substantial time and disk space for thousands
+of Lean processes. Use `-j 1` on a memory-constrained machine.
+
+[build.py](../lean/build.py) checks all source digests, dependency order and
+reachability from the paper, then copies the 2,885 flat modules in
+`Sources/` into the ignored `.lake/sources/` directory under the logical
+names required by their imports. The [index](../lean/sources.tsv) relates
+each name to the distributed file, SHA-256 and compilation group.
+The original Lean namespaces remain intact. The other modules already have
+their import paths. The compiler reads the options in [lakefile.toml](../lean/lakefile.toml).
+After preparation and obtaining Mathlib, `lake build` is the native Lake
+alternative to the bounded Python compilation step. Choose one build method
+in a fresh checkout. The Python driver does not generate Lake traces.
+
+For a controlled restart with the same sources, toolchain and build method,
+`--start N` assumes the first N entries in the selected order have all finished.
+`--end M` stops before zero-based index M. Parallel completion can be out of
+order. Resume only at a completed batch boundary. A fresh build starts at zero.
+
+## What the checks establish
+
+* [VerifyTheorems.lean](../lean/VerifyTheorems.lean) replays the paper entry
+  over its imports, audits the reachable axioms and checks seven required
+  links from the two named theorems.
+* [VerifyClosure.lean](../lean/VerifyClosure.lean) reads the compiled import
+  graph from `ReciprocalSums`, including split module data. It requires 5,515
+  project modules, rejects project axioms and replays safe declarations in
+  Lean's kernel over the external Lean and Mathlib environment. It keeps one
+  proof for duplicate theorem names with identical types and universe parameters.
+  Unsafe and partial helpers are excluded. Each theorem's dependency scan rejects
+  unsafe or partial dependencies and any axiom outside `propext`,
+  `Classical.choice` and `Quot.sound`. Look for `project kernel replay OK`.
+  The external libraries are imported, not themselves replayed by this checker.
+
+## GitHub Actions
+
+The [workflow](../.github/workflows/g5.yml) starts on relevant pushes to
+`lean/reproducible-g5` and supports manual dispatch once present on the
+default branch. The modularity, Dirichlet and progression sections can run
+in parallel. Their outputs feed the paper section. Each batch uses a fresh
+Ubuntu runner and only downloads intermediate project artifacts from the
+same run. The final job counts the compiled modules and runs both checkers.
+Inspect the [run for the exact commit](https://github.com/HuaHuaOfficial/math/actions/workflows/g5.yml)
+before citing a CI result. Logs show the modules completed in each batch.
+Intermediate artifacts expire after five days.
+
+## Scope of the records
+
+[g5-replay.json](g5-replay.json) and [terminals.json](terminals.json)
+are historical local records preserved from v1.0.0. Their larger work lists
+include modules outside the final import closure. Only 162 of the 176
+affected downstream modules are reachable here, along with all 795 compact
+GRH modules. The separate literature-based development with four explicit
+inputs is outside this proof chain. The paper's general quantitative
+Theorems 6.1 and 10.1 have no equivalent complete Lean statement here.
+Kernel acceptance does not establish correspondence with every claim in
+the manuscript or substitute for mathematical peer review.
