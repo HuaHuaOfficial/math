@@ -57,7 +57,13 @@ order. Resume only at a completed batch boundary. A fresh build starts at zero.
 * [VerifyClosure.lean](../lean/VerifyClosure.lean) reads the compiled import
   graph from `ReciprocalSums`, including split module data. It requires 5,515
   project modules, rejects project axioms and replays safe declarations in
-  Lean's kernel over the external Lean and Mathlib environment. It keeps one
+  Lean's kernel in 33 stages. The first 32 process 1,723 split modules by
+  dependency depth using exported interfaces of earlier layers. The final
+  stage imports these checked modules and replays the remaining 3,792 modules
+  before auditing the theorem roots. Each stage runs in a fresh process.
+  Use the command above without extra arguments for a full local replay.
+  Passing an inventory and a zero-based stage index checks only that stage.
+  The checker keeps one
   proof for duplicate theorem names with identical types and universe parameters.
   Unsafe and partial helpers are excluded. Each theorem's dependency scan rejects
   unsafe or partial dependencies and any axiom outside `propext`,
@@ -72,8 +78,15 @@ default branch. Four sections build concurrently. Modularity (1,722 modules), Di
 arithmetic progressions (109) and the independent project subgraph (2,694)
 do not import one another. The last 195 modules join their outputs. The
 partition is computed from the checked import graph. Each batch uses a fresh
-Ubuntu runner and only downloads intermediate project artifacts from the
-same run. The final job counts the compiled modules and runs both checkers.
+Ubuntu runner. Normal builds download artifacts only from the same run.
+The final job counts the compiled modules and runs both checkers.
+
+For a checker-only change on the same branch, a push with `[replay only]`
+in the commit message and a `Replay-Run: <run ID>` Git trailer can reuse
+all 19 build batches from the immediate parent. CI verifies their source
+commit, repository, branch, workflow, batch success and availability. The
+entire Lean tree except `VerifyClosure.lean` must be unchanged. Manual dispatch
+always performs the full build. The replay job reports its stages separately.
 Inspect the [run for the exact commit](https://github.com/HuaHuaOfficial/math/actions/workflows/g5.yml)
 before citing a CI result. Logs show the modules completed in each batch.
 Intermediate artifacts expire after five days.
