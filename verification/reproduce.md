@@ -35,11 +35,10 @@ names required by their imports. The [index](../lean/sources.tsv) relates
 each name to the distributed file, SHA-256 and compilation group.
 The original Lean namespaces remain intact. The other modules already have
 their import paths. The compiler reads the options in [lakefile.toml](../lean/lakefile.toml).
-The compact GRH sources use two elaboration profiles. The 206 modules
-marked `DirichletDefault` use Lean's defaults, as in the early builds. The
-remaining 589 use the explicit `Dirichlet` options. In particular, setting
-`maxSynthPendingDepth=3` globally changes simplification of a matrix identity
-in `SmoothMatrices`. Both profiles use the same Lean kernel with `--trust=0`.
+All 795 compact GRH modules use one `Dirichlet` configuration, including
+`maxSynthPendingDepth=3`. In `SmoothMatrices`, the two projections now use
+the matrix identity already obtained by simplification. Both build methods
+apply the same options to the entire group.
 
 After preparation and obtaining Mathlib, `lake build` is the native Lake
 alternative to the bounded Python compilation step. Choose one build method

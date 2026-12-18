@@ -52,20 +52,14 @@ lemma exists_eigenvector_of_trace_identity {J} {B : J → End ℂ V} (st : ∀ a
     Sum.elim (fun i ↦ A (k i)) (fun _ ↦ 0)
   let G : (I ⊕ (Σ' a b, s * A' a = A' b * s)) → End ℂ V' :=
     Sum.elim (fun i ↦ A' (j i)) (fun a ↦ A' a.1 - A' a.2.1)
-  let L := Algebra.lmul ℂ (End ℂ p × End ℂ V')
-  have eff (c d z : End ℂ p × End ℂ V') (n : ℕ)
-      (hh : ((L c - L d) ^ n) z = 0) : (c - d)^n * z = 0 := by
-    change L ((c - d)^n) z = 0
-    rw [map_pow L, map_sub L]
-    exact hh
   have E a (v : p) : x v ∈ (F a).genEigenspace (χ a) ⊤ := by
     refine mem_genEigenspace_top.2 ⟨wχ a, LinearMap.mem_ker.mpr ?_⟩
-    have e := eff _ _ _ _ (h5 a)
+    have e := h5 a
     have e₁ := congrArg (fun z : End ℂ p × End ℂ V' ↦ z.1 v) e
     cases a <;> exact e₁
   have E' a (v : V') : y v ∈ (G a).genEigenspace (χ a) ⊤ := by
     refine mem_genEigenspace_top.2 ⟨wχ a, LinearMap.mem_ker.mpr ?_⟩
-    have e := eff _ _ _ _ (h5 a)
+    have e := h5 a
     have e₂ := congrArg (fun z : End ℂ p × End ℂ V' ↦ z.2 v) e
     cases a <;> exact e₂
   obtain rfl : χ = Sum.elim θ 0 := by
