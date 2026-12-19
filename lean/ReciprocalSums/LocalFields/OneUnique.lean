@@ -21,7 +21,7 @@ theorem OneSide.universal [hn : (base δ).Normal] (A : OneSide δ ω)
     UniversalDirection (base δ) := by
   apply (A.universal_or_lift hd hr).resolve_right
   rintro ⟨f,hf,he⟩
-  exact RootQuartic.no_gaussian_lift hd hm hr A.i_sq f hf he
+  exact G5.RootQuartic.no_gaussian_lift hd hm hr A.i_sq f hf he
 
 theorem cut_universal (hχ : Cuts (-(d:ℚ)) χ) (hd : d.Prime) (hm : d%8=7) :
     UniversalDirection (cutGroup χ) := by

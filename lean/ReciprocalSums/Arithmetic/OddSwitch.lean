@@ -15,7 +15,7 @@ def PrimaryFix (σ : GI) : Prop :=
 
 theorem primary_fix {σ : GI} (h : AtInertia 2 σ) : PrimaryFix σ := by
   intro x a hx ha
-  rcases RootChar.int_root_sign hx σ with he|he
+  rcases G5.RootChar.int_root_sign hx σ with he|he
   · exact he
   obtain ⟨Q,hQ,hc,hg⟩ := h
   have h4 : (4:ZI) ∣ x^2-(1:ZI)^2 := by
@@ -39,11 +39,11 @@ theorem primary_pair {i z : ZI} (hi : i^2= -1) (hz : z^2=2) :
   have hs : (i*z)^2= -((2:ℕ):ZI) := by rw [mul_pow,hi,hz];norm_num
   obtain ⟨a,ha',ha⟩ := inertia_flip Nat.prime_two hz
   obtain ⟨t,ht⟩ := neg_flip (by decide) hs
-  obtain ⟨b,hb',hb⟩ := RootChar.refine_to_inertia (n:= -2)
+  obtain ⟨b,hb',hb⟩ := G5.RootChar.refine_to_inertia (n:= -2)
     (by exact Nat.prime_two.squarefree) Nat.prime_two (by norm_num) (by simpa using hs) ht
   rcases neg_sign hi' a with h|h
   · exact ⟨a,h,ha,primary_fix ha'⟩
-  have hn : i*z≠ -(i*z) := Ne.symm (RootChar.neg_root_ne (by
+  have hn : i*z≠ -(i*z) := Ne.symm (G5.RootChar.neg_root_ne (by
     intro e
     rw [e] at hs
     norm_num at hs))

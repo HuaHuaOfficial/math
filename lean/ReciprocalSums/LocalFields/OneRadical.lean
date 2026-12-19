@@ -29,7 +29,7 @@ theorem changes_primary :
   rw [i_mul] at hflip
   change (A.g.val*(A.c*A.g.val*A.c⁻¹)) • y≠y
   rw [hc,mul_smul,mul_smul,mul_smul]
-  have hne := RootChar.neg_root_ne (P.ne_zero A.outside)
+  have hne := G5.RootChar.neg_root_ne (P.ne_zero A.outside)
   rcases hs with h|h
   · rw [h,←mul_neg] at hflip
     rw [mul_left_cancel₀ (P.ne_zero A.outside) hflip,smul_neg,hcy,smul_neg,h]

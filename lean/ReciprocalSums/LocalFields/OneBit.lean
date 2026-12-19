@@ -76,7 +76,7 @@ theorem realChar_first (hr : δ^2= -(d:ZI)) (x : GI) :
       rw [show g=A.c from h]
       exact fixed_twin A.involution A.z_sq
     apply bit_eq
-    exact fun h => RootChar.neg_root_ne A.z_ne (A.gz.symm.trans ((he _).mp h))
+    exact fun h => G5.RootChar.neg_root_ne A.z_ne (A.gz.symm.trans ((he _).mp h))
   exact (congrArg (· = (1:Bit)) (DFunLike.congr_fun hh x)).to_iff.trans (he x)
 
 theorem first (hr : δ^2= -(d:ZI)) (x : base δ) :
@@ -88,7 +88,7 @@ theorem first (hr : δ^2= -(d:ZI)) (x : base δ) :
 theorem unit_of_flip (hr : δ^2= -(d:ZI)) (x : base δ) (h : x.val • A.z= -A.z) :
     IsUnit (A.character x).toAdd := by
   have he : low (A.character x)=flip := bit_eq
-    (fun hu => RootChar.neg_root_ne A.z_ne (h.symm.trans ((A.first hr x).mp hu)))
+    (fun hu => G5.RootChar.neg_root_ne A.z_ne (h.symm.trans ((A.first hr x).mp hu)))
   exact unit_digit (congrArg Multiplicative.toAdd he)
 
 end OneSide

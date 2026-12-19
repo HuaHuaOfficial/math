@@ -35,7 +35,7 @@ theorem no_fourth_turn (hd : d.Prime) (hm : d%8=7) (hr : δ^2= -(d:ZI))
     rw [h,MonoidHom.one_apply] at ht'
     exact (by decide : (1:Bit)≠Multiplicative.ofAdd 1) ht'
   have hb := (A.anti_bit hd hr he hg').resolve_left hn
-  exact RootQuartic.no_gaussian_lift hd hm hr A.i_sq φ hc.1 (fun x => hb x)
+  exact G5.RootQuartic.no_gaussian_lift hd hm hr A.i_sq φ hc.1 (fun x => hb x)
 
 variable {B : Type*} [Group B] [TopologicalSpace B] [DiscreteTopology B] [Finite B]
     {f : base δ →* B}

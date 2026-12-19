@@ -45,9 +45,9 @@ theorem gaussian_turn (hm : d%8=7) (hr : δ^2= -(d:ZI)) :
     have hs := A.i_sq
     rw [h] at hs
     norm_num at hs
-  obtain ⟨x,hx,he⟩ := RootChar.gaussian_inertia A.i_sq A.ci
+  obtain ⟨x,hx,he⟩ := G5.RootChar.gaussian_inertia A.i_sq A.ci
   have ht : x ∈ base δ := primary_fix hx δ (-(d:ℤ)) (by simpa using hr) (by omega)
-  exact ⟨⟨x,ht⟩,he.trans_ne (RootChar.neg_root_ne hi)⟩
+  exact ⟨⟨x,ht⟩,he.trans_ne (G5.RootChar.neg_root_ne hi)⟩
 
 theorem anti_bit {ψ : base δ →* Bit}
     (hd : d.Prime) (hr : δ^2= -(d:ZI)) (hc : Anti ψ) (hg : ψ A.g=1) :

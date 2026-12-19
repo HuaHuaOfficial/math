@@ -106,22 +106,36 @@ def compile_range(modules, start, end, jobs):
         result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if result.returncode or not dest.exists():
             print(result.stdout.decode("utf8", errors="replace"), flush=True)
-            raise SystemExit(f"failed to compile {name} (exit {result.returncode})")
+            print(f"failed to compile {name} (exit {result.returncode})", flush=True)
+            return False
+        return True
 
     active, ready = {}, []
+    failed, blocked = set(), set()
     completed = start
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         while graph.is_active():
-            ready.extend(graph.get_ready())
+            # Propagate a failure only to its descendants. Finish unrelated work
+            # in this slice so a single run can diagnose multiple errors.
+            for n in graph.get_ready():
+                if modules[n][0] & (failed | blocked):
+                    blocked.add(n)
+                    graph.done(n)
+                else:
+                    ready.append(n)
             while ready and len(active) < jobs:
                 n = ready.pop(0)
                 active[pool.submit(build, n)] = n
             for task in wait(active, return_when=FIRST_COMPLETED).done:
-                task.result()
                 name = active.pop(task)
                 graph.done(name)
+                if not task.result():
+                    failed.add(name)
+                    continue
                 completed += 1
                 print(f"[{completed}/{end}] {name}", flush=True)
+    if failed:
+        raise SystemExit(f"{len(failed)} failed, {len(blocked)} blocked: {', '.join(sorted(failed))}")
 
 
 if __name__ == "__main__":

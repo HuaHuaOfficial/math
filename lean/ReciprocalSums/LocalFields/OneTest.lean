@@ -44,7 +44,7 @@ theorem local_test [hN : (base δ).Normal] (hd : d.Prime) (hd2 : ¬d∣2)
     rw [show ψ = transfer hc hc₂ h₂ φ from rfl,transfer_in _ _ _ _ g.property]
     rw [map_mul] at hs
     exact hs
-  have h₀ := RootChar.odd_tests_trivial ψ hψ (transfer_odd hr hc hc₂ φ hu)
+  have h₀ := G5.RootChar.odd_tests_trivial ψ hψ (transfer_odd hr hc hc₂ φ hu)
     c g.val i z hi hz hci (transfer_c _ _ _ _) hgz hgi hψg
   apply invariant_trivial hd hd2 hr hw ha φ hφ hu
   intro u hou x hx

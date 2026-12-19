@@ -38,7 +38,7 @@ def realSet : Set GI := OddInertia ⊤ ∪ {A.c}
 theorem real_test : TestAt A.realSet A.g.val := by
   intro φ hφ hu hs
   apply MonoidHom.ext
-  exact RootChar.odd_tests_trivial φ hφ
+  exact G5.RootChar.odd_tests_trivial φ hφ
     (fun p hp ho u h => hu u (Or.inl ⟨Subgroup.mem_top _,p,hp,ho,h⟩))
     A.c A.g.val A.i A.z A.i_sq A.z_sq A.ci (hu _ (Or.inr rfl)) A.gz A.gi hs
 

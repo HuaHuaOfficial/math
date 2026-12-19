@@ -20,7 +20,7 @@ theorem norm_square (hp : p % 4 = 3) (hq : Odd q) (hpos : 0<q) (hlt : q<p)
     (fun h => hlt.not_ge (Nat.le_of_dvd hpos h))
   refine ⟨hn,(legendreSym.eq_one_iff' p hn).mp ?_⟩
   rw [jacobiSym.legendreSym.to_jacobiSym]
-  apply RootQR.negative_norm_odd (a:=1) hq hp
+  apply G5.RootQR.negative_norm_odd (a:=1) hq hp
   · simpa using (show (q:ℤ) ∣ ((p+1:ℕ):ℤ) by exact_mod_cast hd)
   simp
 

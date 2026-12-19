@@ -17,7 +17,7 @@ theorem inertia_test (Q : Ideal ZI) [Q.IsPrime] [CharP (ZI ⧸ Q) 2] :
     TestAt (inertiaOnly Q) 1 := by
   intro χ hc hu _
   apply MonoidHom.ext
-  apply RootChar.unramified_trivial χ hc
+  apply G5.RootChar.unramified_trivial χ hc
   intro p hp g hg
   by_cases h : p∣2
   · have he := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h

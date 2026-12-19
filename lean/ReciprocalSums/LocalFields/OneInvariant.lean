@@ -54,7 +54,7 @@ theorem invariant_trivial (hd : d.Prime) (hd2 : ¬d ∣ 2)
     have hw' := away_other hr hw hn h
     have hv : u*g*u⁻¹ ∈ base δ := (base_normal hr).conj_mem _ hx _
     exact (hf u hn ⟨g,hx⟩ hv).symm.trans (hi _ hw')
-  have hh := RootChar.one_prime_test_trivial ψ hψ hd hd2 hkill
+  have hh := G5.RootChar.one_prime_test_trivial ψ hψ hd hd2 hkill
     (i*δ) (by rw [mul_pow,hr,hi'];ring)
     u hu (by rw [i_mul,hu',hδ,mul_neg]) huψ
   exact MonoidHom.ext fun y => (hres y).symm.trans (hh _)

@@ -37,7 +37,7 @@ theorem realChar_second (hr : δ^2= -(d:ZI)) (hw : w^2=2+A.z) (x : GI) :
       have ht : A.g.val^2 ∈ base w := by
         apply (QuotientGroup.eq_one_iff _).mp
         exact (map_pow (QuotientGroup.mk' _) _ _).trans he
-      exact RootChar.neg_root_ne (twin_ne A.z_sq hw)
+      exact G5.RootChar.neg_root_ne (twin_ne A.z_sq hw)
         ((twin_cycle A.z_sq hw A.gz).symm.trans ht)
     obtain ⟨i,hi,h⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h4
     rcases lt_or_eq_of_le hi with hl|hl

@@ -26,7 +26,7 @@ theorem sample_signed {I : Type} [Finite I] (smp : ReciprocalSums.EllipticCurves
   choose c e hce using (fun i : I => positive_rep (hq i) (hq8 i))
   have hn (i : I) := (hce i).1
   obtain ⟨σ,r,s,w,ζ,z,u,hr,hs,hw,hζ,h₁,h₂,h₃,h₄,hz,hz',hu,hu'⟩ :=
-    RootJoint.sample_joint smp (modulus_pos m T q c e) q hinj hq ho c e χ hn hχ
+    G5.RootJoint.sample_joint smp (modulus_pos m T q c e) q hinj hq ho c e χ hn hχ
   exact joint_reciprocal smp T hq hq8 hn (fun i => (hce i).2.1) (fun i => (hce i).2.2)
     hχ hr hs hw hζ h₁ h₂ h₃ h₄ hz hz' hu hu'
 

@@ -20,8 +20,18 @@ curl --retry 4 -fsSL https://github.com/leanprover/elan/releases/download/v4.5.0
   ./elan-init -y --default-toolchain none
 )
 export PATH="$HOME/.elan/bin:$PATH"
-lake --version
-lake exe cache get
+# Retry network-dependent setup only. Never retry proof failures here.
+retry_setup() {
+  local delay
+  for delay in 10 30; do
+    "$@" && return 0
+    echo "Setup failed, retrying in ${delay}s" >&2
+    sleep "$delay"
+  done
+  "$@"
+}
+retry_setup lake --version
+retry_setup lake exe cache get
 git diff --exit-code -- lake-manifest.json lean-toolchain
 mkdir -p .lake/build/lib/lean
 for archive in "$RUNNER_TEMP"/parts/*.7z; do

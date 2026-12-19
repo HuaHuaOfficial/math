@@ -61,7 +61,7 @@ theorem reciprocal_sign (hlt : q<d) (hdiv : q ∣ d+1)
   have hn : (a:ZMod q)^2 - 2*(b:ZMod q)^2=1 := by
     rw [norm_cast q ha,Int.cast_neg,Int.cast_natCast]
     linear_combination -hdq
-  have hr := RootQR.reciprocity_at_roots hlt.ne hd hq ha hb ha4 hb4 hc hc0 he x v hcx hav
+  have hr := G5.RootQR.reciprocity_at_roots hlt.ne hd hq ha hb ha4 hb4 hc hc0 he x v hcx hav
   obtain ⟨hnu,heu⟩ := unit_branches hu hx hn
   exact ⟨hnu,heu.trans (hr.trans (hs v hv))⟩
 

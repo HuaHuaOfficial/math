@@ -62,7 +62,7 @@ theorem OneSide.cyc_switch {δ ω : ZI} [hn : (base δ).Normal] (A : OneSide δ 
     rw [mul_pow,hv,A.z_sq]
     linear_combination -A.i_sq
   have he : A.g.val • (v*A.z)=v*A.z :=
-    RootChar.same_square_fixed hs _ (by rw [smul_add,smul_one,A.gi])
+    G5.RootChar.same_square_fixed hs _ (by rw [smul_add,smul_one,A.gi])
   rw [i_mul,A.gz,mul_neg,neg_eq_iff_eq_neg,←neg_mul] at he
   have hz : A.z≠0 := by
     intro e

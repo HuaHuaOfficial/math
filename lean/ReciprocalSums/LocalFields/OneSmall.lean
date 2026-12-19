@@ -7,7 +7,7 @@ to a rational sign supported at two and the discriminant prime. -/
 set_option autoImplicit false
 noncomputable section
 namespace ReciprocalSums.OnePlace
-open NumberField Ideal ReciprocalSums.Frobenius ReciprocalSums.RayClassGroups ReciprocalSums.TateModule RootChar
+open NumberField Ideal ReciprocalSums.Frobenius ReciprocalSums.RayClassGroups ReciprocalSums.TateModule G5.RootChar
 open scoped Classical
 
 variable {d : ℕ} {δ i z : ZI}
@@ -50,7 +50,7 @@ theorem odd_rational_fixed (hd : d.Prime)
     {ψ : GI →* Bit} (hc : Continuous ψ)
     (ho : ∀ p : ℕ, p.Prime → ¬p∣2 → p≠d → ∀ σ, AtInertia p σ → ψ σ=1)
     (x : base δ) (hxi : x.val • i=i) (hxz : x.val • z=z) : ψ x.val=1 := by
-  obtain ⟨n,_,hs,hN,y,hy⟩ := RootChar.finite_support ψ hc {2,d} (by
+  obtain ⟨n,_,hs,hN,y,hy⟩ := G5.RootChar.finite_support ψ hc {2,d} (by
     intro p hp he
     simp only [Finset.mem_insert,Finset.mem_singleton,not_or] at he
     exact ho p hp (mt (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp he.1) he.2)
