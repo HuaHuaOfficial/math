@@ -1,0 +1,251 @@
+name: G5 source build and kernel replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [lean/mathematical-names, main]
+    paths: ['lean/**', '.github/workflows/g5.yml', 'verification/ci.sh', 'verification/replay.sh', 'verification/statements.tsv']
+permissions:
+  contents: read
+
+jobs:
+  modularity_1:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[replay only]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env: {SECTION: Modularity, FIRST: "0", LIMIT: "435", WORKERS: "3"}
+    steps: &initial
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash verification/ci.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: objects-${{ env.SECTION }}-${{ github.job }}
+          path: ${{ runner.temp }}/${{ github.job }}.7z
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+          overwrite: true
+
+  modularity_2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [modularity_1]
+    env: {SECTION: Modularity, FIRST: "435", LIMIT: "865", WORKERS: "3"}
+    steps: &extend
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: 'objects-${{ env.SECTION }}-*'
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+      - run: bash verification/ci.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: objects-${{ env.SECTION }}-${{ github.job }}
+          path: ${{ runner.temp }}/${{ github.job }}.7z
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+          overwrite: true
+
+  modularity_3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [modularity_2]
+    env: {SECTION: Modularity, FIRST: "865", LIMIT: "1295", WORKERS: "3"}
+    steps: *extend
+
+  modularity_4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [modularity_3]
+    env: {SECTION: Modularity, FIRST: "1295", LIMIT: "1722", WORKERS: "3"}
+    steps: *extend
+
+  dirichlet_1:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[replay only]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env: {SECTION: Dirichlet, FIRST: "0", LIMIT: "200", WORKERS: "3"}
+    steps: *initial
+
+  dirichlet_2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [dirichlet_1]
+    env: {SECTION: Dirichlet, FIRST: "200", LIMIT: "400", WORKERS: "3"}
+    steps: *extend
+
+  dirichlet_3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [dirichlet_2]
+    env: {SECTION: Dirichlet, FIRST: "400", LIMIT: "600", WORKERS: "3"}
+    steps: *extend
+
+  dirichlet_4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [dirichlet_3]
+    env: {SECTION: Dirichlet, FIRST: "600", LIMIT: "795", WORKERS: "3"}
+    steps: *extend
+
+  progressions_1:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[replay only]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env: {SECTION: Progressions, FIRST: "0", LIMIT: "28", WORKERS: "2"}
+    steps: *initial
+
+  progressions_2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [progressions_1]
+    env: {SECTION: Progressions, FIRST: "28", LIMIT: "56", WORKERS: "2"}
+    steps: *extend
+
+  progressions_3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [progressions_2]
+    env: {SECTION: Progressions, FIRST: "56", LIMIT: "84", WORKERS: "2"}
+    steps: *extend
+
+  progressions_4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [progressions_3]
+    env: {SECTION: Progressions, FIRST: "84", LIMIT: "109", WORKERS: "2"}
+    steps: *extend
+
+  independent_1:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[replay only]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env: {SECTION: Independent, FIRST: "0", LIMIT: "450", WORKERS: "3"}
+    steps: *initial
+
+  independent_2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [independent_1]
+    env: {SECTION: Independent, FIRST: "450", LIMIT: "900", WORKERS: "3"}
+    steps: *extend
+
+  independent_3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [independent_2]
+    env: {SECTION: Independent, FIRST: "900", LIMIT: "1350", WORKERS: "3"}
+    steps: *extend
+
+  independent_4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [independent_3]
+    env: {SECTION: Independent, FIRST: "1350", LIMIT: "1800", WORKERS: "3"}
+    steps: *extend
+
+  independent_5:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [independent_4]
+    env: {SECTION: Independent, FIRST: "1800", LIMIT: "2250", WORKERS: "3"}
+    steps: *extend
+
+  independent_6:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [independent_5]
+    env: {SECTION: Independent, FIRST: "2250", LIMIT: "2694", WORKERS: "3"}
+    steps: *extend
+
+  paper_1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [modularity_4, dirichlet_4, progressions_4, independent_6]
+    env: {SECTION: Paper, FIRST: "0", LIMIT: "195", WORKERS: "3"}
+    steps: &combine
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: 'objects-*'
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+      - run: bash verification/ci.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: objects-${{ env.SECTION }}-${{ github.job }}
+          path: ${{ runner.temp }}/${{ github.job }}.7z
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+          overwrite: true
+
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    needs: [paper_1]
+    if: >-
+      !cancelled() && (needs.paper_1.result == 'success' ||
+      (github.event_name == 'push' && contains(github.event.head_commit.message, '[replay only]')))
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check provenance of the previous build
+        if: needs.paper_1.result != 'success'
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run=$(git log -1 --format='%(trailers:key=Replay-Run,valueonly)')
+          [[ "$run" =~ ^[0-9]+$ ]]
+          parent=$(git rev-parse HEAD^)
+          git diff --exit-code "$parent" HEAD -- lean ':(exclude)lean/VerifyClosure.lean'
+          api="repos/$GITHUB_REPOSITORY/actions/runs/$run"
+          gh api "$api" | jq -e --arg sha "$parent" --arg repo "$GITHUB_REPOSITORY" --arg branch "$GITHUB_REF_NAME" '
+            .head_sha == $sha and .head_repository.full_name == $repo and
+            .head_branch == $branch and .event == "push" and .path == ".github/workflows/g5.yml"'
+          gh api "$api/jobs?per_page=100" | jq -e '
+            [.jobs[] | select(.name != "replay" and .conclusion == "success")] | length == 19'
+          gh api "$api/artifacts?per_page=100" | jq -e '
+            [.artifacts[] | select(.name | startswith("objects-")) | select(.expired == false)] | length == 19'
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "Reusing 19 build batches from $parent ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: 'objects-*'
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.previous.outputs.run || github.run_id }}
+      - name: Restore dependencies and replay the paper entry
+        run: bash verification/ci.sh
+      - name: Replay layers 1 through 12
+        run: bash verification/replay.sh 0 11
+      - name: Replay layers 13 through 16
+        run: bash verification/replay.sh 12 15
+      - name: Replay layers 17 through 32
+        run: bash verification/replay.sh 16 31
+      - name: Replay layer 33 and audit both theorem roots
+        run: bash verification/replay.sh 32 32
+      - name: Verify complete replay
+        run: |
+          set -euo pipefail
+          for n in {1..33}; do
+            grep -Fxq "stage $n/33 kernel replay OK" "$RUNNER_TEMP/stage-$n.log"
+          done
+          grep -F 'checked ReciprocalSums.theorem_1_2:' "$RUNNER_TEMP/stage-33.log"
+          grep -F 'checked ReciprocalSums.theorem_1_3:' "$RUNNER_TEMP/stage-33.log"
+          echo 'project kernel replay OK'

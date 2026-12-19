@@ -1,0 +1,56 @@
+import ReciprocalSums.Diophantine.CompanionTrace
+
+/-! Arithmetic data supplied to the center-comparison problem.
+We prove the choice theorem and the reduction, not analytic realization
+of the diagram of the two comparison diagrams. The chosen prime may be arbitrarily large. -/
+noncomputable section
+namespace ReciprocalSums.EllipticCurves.Center
+open ReciprocalSums.Selmer Module
+open scoped Classical TensorProduct ReciprocalSums.EllipticCurves.Center.System
+variable {m ε : ℚ} {K : ℕ}
+
+def CompanionData (T : ℕ) (m : ℚ) (p : ℕ) [Fact p.Prime] (χ : Quad ℚ) : Prop :=
+  T < p ∧ p % 16 = 7 ∧ ReciprocalSums.Arithmetic.Twisted.Companion (1-m) m p ∧
+  (∀ (q : ℕ) [Fact q.Prime], q ≤ T → IsSquare (-(p:ℚ_[q]))) ∧
+  Cuts (-(p:ℚ)) χ ∧ (∃ σ, χ σ ≠ 1) ∧ finrank ℚ (cutField χ) = 2 ∧
+  Subsingleton (Tate (twistSystem m χ).Sel) ∧
+  FiniteDimensional ℚ_[2] (RationalTate ℚ_[2] ((ordinary m).HSel χ)) ∧
+  finrank ℚ_[2] (RationalTate ℚ_[2] ((ordinary m).HSel χ)) =
+    finrank ℤ_[2] (Characters (SelInf m)) ∧
+  finrank ℚ_[2] (RationalTate ℚ_[2] ((ordinary m).HSel χ)) ≤ 1
+
+theorem actual_quadratic_data (s : Sample K ε m) (T : ℕ) :
+    ∃ (p : ℕ) (_ : Fact p.Prime) (χ : Quad ℚ), CompanionData T m p χ := by
+  obtain ⟨p,hp,hT,hmod,hc,hl⟩ := ReciprocalSums.Arithmetic.Twisted.sample_companion s T
+  obtain ⟨χ,hχ,σ,hσ⟩ := companion_character p
+  exact ⟨p,hp,χ,hT,hmod,hc,hl,hχ,⟨σ,hσ⟩,degree_two χ hσ,companion_tate s hc hχ,
+    companion_corank ℚ_[2] s hc hχ hσ⟩
+
+/-- A sufficient analytic hypothesis for the reduction to CenterInput.
+A weaker existence hypothesis can use the preceding descent lemmas directly. -/
+def QuadraticCenterInput : Prop :=
+  ∀ (K : ℕ) (ε m : ℚ), Sample K ε m → ∃ T : ℕ,
+    ∀ (p : ℕ) [Fact p.Prime] (χ : Quad ℚ), CompanionData T m p χ → Diagram m χ
+
+theorem QuadraticCenterInput.toCenter (h : QuadraticCenterInput) : CenterInput := by
+  intro K ε m s
+  obtain ⟨T,hT⟩ := h K ε m s
+  obtain ⟨p,hp,χ,hc⟩ := actual_quadratic_data s T
+  exact ⟨χ,hc.2.2.2.2.2.2.2.1,hT p χ hc⟩
+
+theorem threshold_of_quadratic (hp : ReciprocalSums.Diophantine.Terminal.AllPrimeSelections) (hc : QuadraticCenterInput) :
+    IsLeast {g : ℕ | Reciprocal.Universal g} 5 :=
+  threshold_of_center hp hc.toCenter
+
+theorem five_of_quadratic (hp : ReciprocalSums.Diophantine.Terminal.AllPrimeSelections) (hc : QuadraticCenterInput) :
+    ∀ N : ℕ, N ≥ 2 →
+    ∃ a b c d e : ℕ,
+      a > 0 ∧ b > 0 ∧ c > 0 ∧ d > 0 ∧ e > 0 ∧
+      (a : ℚ) / (b + c + d + e) +
+      (b : ℚ) / (a + c + d + e) +
+      (c : ℚ) / (a + b + d + e) +
+      (d : ℚ) / (a + b + c + e) +
+      (e : ℚ) / (a + b + c + d) = (N : ℚ) :=
+  five_of_center hp hc.toCenter
+
+end ReciprocalSums.EllipticCurves.Center

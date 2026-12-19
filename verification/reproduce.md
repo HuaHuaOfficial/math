@@ -1,13 +1,121 @@
-# Formalization and verification
+# Reproducing the Lean proofs
 
-The author reports a successful local Lean 4.36.0 kernel replay using Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
+The two targets are `ReciprocalSums.theorem_1_2` and `ReciprocalSums.theorem_1_3`.
+Start in a fresh checkout of this revision. Use Git, Python 3.11 or later and
+[elan](https://github.com/leanprover/elan) with its bin directory on PATH.
+Use a short checkout path on Windows. The first run needs network access for
+Lean 4.36.0 and the nine packages pinned in [lake-manifest.json](../lean/lake-manifest.json).
+Mathlib is pinned to `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 
-- Theorem 1.2: ReciprocalSums.theorem_1_2.
-- Theorem 1.3: ReciprocalSums.theorem_1_3.
-- The recorded axiom set is propext, Classical.choice, and Quot.sound.
-- The paper's general quantitative Theorems 6.1 and 10.1 have no equivalent complete Lean statement in this release.
-- The separate literature-based formalization retains four explicit literature inputs. The main theorem statements use the alternative closed formalization.
+## From source
 
-The local verification record states that 795 compact GRH source modules and 176 affected downstream modules passed the end-to-end verification. The paper entry replay covers 25 safe declarations. The underlying compact GRH work is based on Levent Alpoge with Claude, https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact.
+On Linux, run the following from the repository root. On Windows, replace
+`python3` with `python` and use Git Bash for the optional checksum command.
 
-The JSON files in this directory record the author's local verification. They are provided for inspecting the results. The three Lean files are the paper entry point and its checker; they import additional locally verified modules absent from the initial public snapshot. A complete independent checkout build is therefore not yet available. The paper's general quantitative theorems and the independent mathematical review remain outside this recorded formal verification.
+```sh
+sha256sum --quiet -c SHA256SUMS
+cd lean
+python3 build.py
+lake exe cache get
+lake env python3 build.py --compile -j 2
+lake env lean --trust=0 --tstack=400000 -j2 --run VerifyTheorems.lean
+lake env lean --trust=0 --tstack=400000 -j2 --run VerifyStatements.lean ../verification/statements.tsv
+lake env lean --trust=0 --tstack=400000 -j2 --run VerifyClosure.lean
+```
+
+The cache command obtains public Mathlib build products. No precompiled
+project objects are required. Leave the lockfile in place and avoid `lake update`.
+If the public cache is unavailable, `lake build Mathlib` can build the pinned
+external library locally. Allow substantial time and disk space for thousands
+of Lean processes. Use `-j 1` on a memory-constrained machine.
+
+[build.py](../lean/build.py) checks all source digests, dependency order and
+reachability from the paper. Each logical module maps directly to its
+path under `lean/`. For example, `ReciprocalSums.PrimeSelection.SimultaneousChoice`
+is [this source](../lean/ReciprocalSums/PrimeSelection/SimultaneousChoice.lean).
+The [inventory](../lean/sources.tsv) lists the module, source path, SHA-256
+and compilation group. The compiler reads the options in
+[lakefile.toml](../lean/lakefile.toml). No staging or renaming step is needed.
+
+All 795 compact GRH modules use one `Dirichlet` configuration, including
+`maxSynthPendingDepth=3`. In `SmoothMatrices`, the two projections now use
+the matrix identity already obtained by simplification. Both build methods
+apply the same options to the entire group.
+
+After preparation and obtaining Mathlib, `lake build` is the native Lake
+alternative to the bounded Python compilation step. Choose one build method
+in a fresh checkout. The Python driver does not generate Lake traces.
+
+For a controlled restart with the same sources, toolchain and build method,
+`--start N` assumes the first N entries in the selected order have all finished.
+`--end M` stops before zero-based index M. Parallel completion can be out of
+order. Resume only at a completed batch boundary. A fresh build starts at zero.
+
+## What the checks establish
+
+* [VerifyTheorems.lean](../lean/VerifyTheorems.lean) replays the paper entry
+  over its imports, audits the reachable axioms and checks seven required
+  links from the two named theorems.
+* [VerifyStatements.lean](../lean/VerifyStatements.lean) checks the presence
+  of 22,143 named theorems in the [migration index](statements.tsv), including
+  both paper targets. The index was produced from local baseline objects by
+  translating public names in the theorem types to their new namespaces and
+  recording Lean's 64-bit hash of universe parameters and the type. It omits
+  private, internal, duplicate and selected generated declarations. Missing
+  or duplicate names, an incomplete index or differing paper fingerprints
+  fail the check. Other differences are printed for review. Fingerprints are change detectors. They can differ
+  for definitionally equal expressions and do not prove equivalence.
+* [VerifyClosure.lean](../lean/VerifyClosure.lean) reads the compiled import
+  graph from `ReciprocalSums`, including split module data. It requires 5,515
+  project modules, rejects project axioms and replays safe declarations in
+  Lean's kernel in 33 stages. The first 32 process 1,723 split modules by
+  dependency depth using exported interfaces of earlier layers. The final
+  stage imports these checked modules and replays the remaining 3,792 modules
+  before auditing the theorem roots. Each stage runs in a fresh process.
+  Use the command above without extra arguments for a full local replay.
+  Passing an inventory and a zero-based stage index checks only that stage.
+  The checker keeps one
+  proof for duplicate theorem names with identical types and universe parameters.
+  Unsafe and partial helpers are excluded. Each theorem's dependency scan rejects
+  unsafe or partial dependencies and any axiom outside `propext`,
+  `Classical.choice` and `Quot.sound`. Look for `project kernel replay OK`.
+  The external libraries are imported, not themselves replayed by this checker.
+
+## GitHub Actions
+
+The [workflow](../.github/workflows/g5.yml) starts on relevant pushes to
+`lean/mathematical-names` and `main` and supports manual dispatch once present on the
+default branch. Four sections build concurrently. Modularity (1,722 modules), Dirichlet (795),
+arithmetic progressions (109) and the independent project subgraph (2,694)
+do not import one another. The last 195 modules join their outputs. The
+partition is computed from the checked import graph. Each batch uses a fresh
+Ubuntu runner. Normal builds download artifacts only from the same run.
+The final job counts the compiled modules and runs both checkers.
+
+For a checker-only change on the same branch, a push with `[replay only]`
+in the commit message and a `Replay-Run: <run ID>` Git trailer can reuse
+all 19 build batches from the immediate parent. CI verifies their source
+commit, repository, branch, workflow, batch success and availability. The
+entire Lean tree except `VerifyClosure.lean` must be unchanged. Manual dispatch
+always performs the full build. The replay job reports its stages separately.
+Inspect the [run for the exact commit](https://github.com/HuaHuaOfficial/math/actions/workflows/g5.yml)
+before citing a CI result. Logs show the modules completed in each batch.
+Intermediate artifacts expire after five days.
+
+## Scope of the records
+
+The original [paper verification](https://github.com/HuaHuaOfficial/math/blob/35d96c09fceb0d8e843be7b8de6c795c32a7f666/verification/g5-replay.json)
+and [terminal signatures](https://github.com/HuaHuaOfficial/math/blob/35d96c09fceb0d8e843be7b8de6c795c32a7f666/verification/terminals.json)
+are historical records from the initial publication. Their names and hashes
+belong to that version. The [previous build](https://github.com/HuaHuaOfficial/math/actions/runs/50280947993)
+and [previous staged replay](https://github.com/HuaHuaOfficial/math/actions/runs/50332107721)
+also predate the namespace migration. Check the Actions run for this revision
+separately. The public targets retain their names and statements.
+
+The historical work lists include modules outside the final import closure. Only 162 of the 176
+affected downstream modules are reachable here, along with all 795 compact
+GRH modules. The separate literature-based development with four explicit
+inputs is outside this proof chain. The paper's general quantitative
+Theorems 6.1 and 10.1 have no equivalent complete Lean statement here.
+Kernel acceptance does not establish correspondence with every claim in
+the manuscript or substitute for mathematical peer review.

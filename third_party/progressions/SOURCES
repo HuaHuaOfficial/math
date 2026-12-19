@@ -1,0 +1,3 @@
+OpenAI: Quasipolynomial Bounds for Arithmetic Progressions
+https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/Combinatorics/Progressions
+Apache-2.0. File mapping in manifest.json. This local 4.36.0 port groups files in a common noncomputable scope per source, adjusts imports and revises elaboration. No endorsement by upstream is implied.
