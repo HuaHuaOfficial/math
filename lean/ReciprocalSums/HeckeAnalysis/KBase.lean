@@ -6564,7 +6564,7 @@ theorem wgt_summable (m : ℕ) (Ψ : IFI E →* Circle) (hs : 1 < s₀.re) :
 theorem wgt_deriv (m : ℕ) (Ψ : IFI E →* Circle) (s : ℂ) (I : Ideal (𝓞 E)) :
     HasDerivAt (wgt m Ψ I) (-logN I*wgt m Ψ I s) s := by
   change HasDerivAt (fun z => wgt m Ψ I z) _ _
-  simpa only [wgt,mul_one,mul_comm,mul_left_comm,mul_assoc] using
+  simpa only [wgt,mul_one,one_mul,mul_comm,mul_left_comm,mul_assoc] using
     (((hasDerivAt_id' s).const_mul (-logN I)).cexp.const_mul (fm m Ψ I))
 
 theorem wgt_local {x y : ℝ} (_h : 1<x) (hy : x<y)
