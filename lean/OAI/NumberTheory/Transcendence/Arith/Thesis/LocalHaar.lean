@@ -1,4 +1,4 @@
--- Adapted for Lean 4.36; only compatibility changes to CP22. 
+-- Adapted for Lean 4.36. Only compatibility changes were made.
 module
 
 public import OAI.NumberTheory.Transcendence.Arith.Thesis.Global

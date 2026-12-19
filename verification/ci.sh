@@ -45,6 +45,7 @@ fi
 if [[ "$GITHUB_JOB" == replay ]]; then
   test "$(find .lake/build/lib/lean -name '*.olean' | wc -l)" -eq 5515
   lake env lean --trust=0 --tstack=400000 -j2 --run VerifyTheorems.lean
+  lake env lean --trust=0 --tstack=400000 -j2 --run VerifyStatements.lean ../verification/statements.tsv
   exit 0
 fi
 list_files() {

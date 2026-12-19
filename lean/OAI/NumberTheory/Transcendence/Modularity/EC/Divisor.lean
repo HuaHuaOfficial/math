@@ -1,4 +1,4 @@
--- CP22 port: OrderOfVanishing was split. Import DVR to retain ord_add and Basic. 
+-- Lean 4.36 port: OrderOfVanishing was split. Import DVR to retain ord_add and Basic.
 module
 
 public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR

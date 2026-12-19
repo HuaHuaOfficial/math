@@ -16,7 +16,7 @@ The preprint studies positive integer representations by symmetric reciprocal su
 
 This revision includes the complete project import closure for Theorems 1.2 and 1.3, with 5,515 Lean modules, pinned external dependencies and two kernel checkers. The [reproduction guide](verification/reproduce.md) explains how to build the project from source and how to check the result.
 
-[Lean entry point](lean/ReciprocalSums.lean) · [Source inventory](lean/sources.tsv) · [Third-party credits and licenses](THIRD_PARTY.md) · [GitHub Actions](https://github.com/HuaHuaOfficial/math/actions)
+[Lean entry point](lean/ReciprocalSums.lean) · [Mathematical modules](lean/ReciprocalSums) · [Source inventory](lean/sources.tsv) · [Third-party credits and licenses](THIRD_PARTY.md) · [GitHub Actions](https://github.com/HuaHuaOfficial/math/actions)
 
 The original [v1.0.0 snapshot](https://github.com/HuaHuaOfficial/math/releases/tag/v1.0.0) and the preprint DOI refer to the initial publication. Use this revision for the complete Lean sources. The quantitative Theorems 6.1 and 10.1 remain outside the formalized statements.
 

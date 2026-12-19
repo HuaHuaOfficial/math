@@ -1,4 +1,4 @@
--- CP22 compatibility: make the referenced Mathlib source(s) explicit for Lean 4.36. 
+-- Compatibility change: make the referenced Mathlib source(s) explicit for Lean 4.36.
 module
 
 import Mathlib.Algebra.Polynomial.Derivation

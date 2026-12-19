@@ -2,8 +2,8 @@ name: G5 source build and kernel replay
 on:
   workflow_dispatch:
   push:
-    branches: [lean/reproducible-g5]
-    paths: ['lean/**', '.github/workflows/g5.yml', 'verification/ci.sh']
+    branches: [lean/mathematical-names, main]
+    paths: ['lean/**', '.github/workflows/g5.yml', 'verification/ci.sh', 'verification/replay.sh', 'verification/statements.tsv']
 permissions:
   contents: read
 

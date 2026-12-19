@@ -1,4 +1,4 @@
-"""Verify the project inventory, restore logical file names and optionally compile a slice."""
+"""Verify the project inventory and optionally compile a slice."""
 import argparse
 import csv
 import hashlib
@@ -12,7 +12,6 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from graphlib import TopologicalSorter
 
 ROOT = Path(__file__).resolve().parent
-STAGE = ROOT / ".lake/sources"
 OUT = ROOT / ".lake/build/lib/lean"
 IMPORT = re.compile(r"(?m)^[ \t]*(?:(?:public|private|meta)[ \t]+)*import[ \t]+([\w.]+)")
 
@@ -47,21 +46,19 @@ def prepare():
         data = src.read_bytes()
         require(hashlib.sha256(data).hexdigest() == row["sha256"], f"source changed: {path}")
         lib = libs["Modularity" if row["group"] == "ModularityPort" else row["group"]]
-        require(any(name == r or name.startswith(r + ".") for r in lib["roots"]),
-                f"Lake root missing for {name}")
-        base = ROOT / lib.get("srcDir", ".")
+        require(name in lib["globs"] or any(name.startswith(r + ".") for r in lib["roots"]),
+                f"Lake target missing for {name}")
+        base = ROOT
         target = base / relative(name).with_suffix(".lean")
-        if base == STAGE:
-            require(target.resolve().is_relative_to(ROOT / ".lake/sources"), "invalid staging path")
-            STAGE.mkdir(parents=True, exist_ok=True)
-            if not target.exists() or target.read_bytes() != data:
-                target.write_bytes(data)
-        else:
-            require(src == target, f"wrong source location: {path}")
+        require(src == target, f"wrong source location: {path}")
         imports = {m for m in IMPORT.findall(data.decode("utf8"))
                    if m.split(".")[0] not in {"Lean", "Mathlib", "Init", "Std"}}
         require(imports <= modules.keys(), f"missing or out-of-order imports in {name}: {imports - modules.keys()}")
         modules[name] = imports, base, target, lib
+    tracked = {p.relative_to(ROOT).as_posix().casefold() for p in
+               (ROOT / "ReciprocalSums").rglob("*.lean")}
+    require(tracked == {p for p in paths if p.startswith("reciprocalsums/")},
+            "unlisted project sources or missing files")
     pending = ["ReciprocalSums"]
     seen = set()
     while pending:

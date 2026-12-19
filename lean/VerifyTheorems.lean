@@ -37,7 +37,7 @@ unsafe def main : IO Unit := do
     IO.println s!"{m} constants={md.constants.size} theorems={thms}"
   IO.println s!"base imports {imps.map (·.module)}"
   for i in imps do
-    unless [`Init, `RationalLevelSets, `G5Boundary].contains i.module do
+    unless [`Init, `ReciprocalSums.RationalLevelSets, `ReciprocalSums.Threshold].contains i.module do
       throw (IO.userError s!"unexpected import {i.module}")
   let (_, st) ← importModulesCore imps |>.run
   let env ← finalizeImport st imps {} 0 false false (isModule := true)
@@ -70,7 +70,7 @@ unsafe def main : IO Unit := do
   for (root, required) in [
       (`ReciprocalSums.theorem_1_2, [`ReciprocalSums.theorem_1_3,
         `Reciprocal.original_four_family, `Reciprocal.threshold_lower]),
-      (`ReciprocalSums.theorem_1_3, [`DotsLift.Cloud.full_extension,
+      (`ReciprocalSums.theorem_1_3, [`ReciprocalSums.RationalRepresentation.full_extension,
         `ReciprocalSums.unique_endpoints, `ReciprocalSums.product_density,
         `ReciprocalSums.product_range])] do
     unless cs.contains root do throw (IO.userError s!"missing new root {root}")

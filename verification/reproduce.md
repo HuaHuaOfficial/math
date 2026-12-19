@@ -19,6 +19,7 @@ python3 build.py
 lake exe cache get
 lake env python3 build.py --compile -j 2
 lake env lean --trust=0 --tstack=400000 -j2 --run VerifyTheorems.lean
+lake env lean --trust=0 --tstack=400000 -j2 --run VerifyStatements.lean ../verification/statements.tsv
 lake env lean --trust=0 --tstack=400000 -j2 --run VerifyClosure.lean
 ```
 
@@ -29,12 +30,13 @@ external library locally. Allow substantial time and disk space for thousands
 of Lean processes. Use `-j 1` on a memory-constrained machine.
 
 [build.py](../lean/build.py) checks all source digests, dependency order and
-reachability from the paper, then copies the 2,885 flat modules in
-`Sources/` into the ignored `.lake/sources/` directory under the logical
-names required by their imports. The [index](../lean/sources.tsv) relates
-each name to the distributed file, SHA-256 and compilation group.
-The original Lean namespaces remain intact. The other modules already have
-their import paths. The compiler reads the options in [lakefile.toml](../lean/lakefile.toml).
+reachability from the paper. Each logical module maps directly to its
+path under `lean/`. For example, `ReciprocalSums.PrimeSelection.SimultaneousChoice`
+is [this source](../lean/ReciprocalSums/PrimeSelection/SimultaneousChoice.lean).
+The [inventory](../lean/sources.tsv) lists the module, source path, SHA-256
+and compilation group. The compiler reads the options in
+[lakefile.toml](../lean/lakefile.toml). No staging or renaming step is needed.
+
 All 795 compact GRH modules use one `Dirichlet` configuration, including
 `maxSynthPendingDepth=3`. In `SmoothMatrices`, the two projections now use
 the matrix identity already obtained by simplification. Both build methods
@@ -54,6 +56,15 @@ order. Resume only at a completed batch boundary. A fresh build starts at zero.
 * [VerifyTheorems.lean](../lean/VerifyTheorems.lean) replays the paper entry
   over its imports, audits the reachable axioms and checks seven required
   links from the two named theorems.
+* [VerifyStatements.lean](../lean/VerifyStatements.lean) checks the presence
+  of 22,143 named theorems in the [migration index](statements.tsv), including
+  both paper targets. The index was produced from local baseline objects by
+  translating public names in the theorem types to their new namespaces and
+  recording Lean's 64-bit hash of universe parameters and the type. It omits
+  private, internal, duplicate and selected generated declarations. Missing
+  names or differing paper fingerprints fail the check. Other differences
+  are printed for review. Fingerprints are change detectors. They can differ
+  for definitionally equal expressions and do not prove equivalence.
 * [VerifyClosure.lean](../lean/VerifyClosure.lean) reads the compiled import
   graph from `ReciprocalSums`, including split module data. It requires 5,515
   project modules, rejects project axioms and replays safe declarations in
@@ -73,7 +84,7 @@ order. Resume only at a completed batch boundary. A fresh build starts at zero.
 ## GitHub Actions
 
 The [workflow](../.github/workflows/g5.yml) starts on relevant pushes to
-`lean/reproducible-g5` and supports manual dispatch once present on the
+`lean/mathematical-names` and `main` and supports manual dispatch once present on the
 default branch. Four sections build concurrently. Modularity (1,722 modules), Dirichlet (795),
 arithmetic progressions (109) and the independent project subgraph (2,694)
 do not import one another. The last 195 modules join their outputs. The
@@ -93,9 +104,15 @@ Intermediate artifacts expire after five days.
 
 ## Scope of the records
 
-[g5-replay.json](g5-replay.json) and [terminals.json](terminals.json)
-are historical local records preserved from v1.0.0. Their larger work lists
-include modules outside the final import closure. Only 162 of the 176
+The original [paper verification](https://github.com/HuaHuaOfficial/math/blob/35d96c09fceb0d8e843be7b8de6c795c32a7f666/verification/g5-replay.json)
+and [terminal signatures](https://github.com/HuaHuaOfficial/math/blob/35d96c09fceb0d8e843be7b8de6c795c32a7f666/verification/terminals.json)
+are historical records from the initial publication. Their names and hashes
+belong to that version. The [previous build](https://github.com/HuaHuaOfficial/math/actions/runs/50280947993)
+and [previous staged replay](https://github.com/HuaHuaOfficial/math/actions/runs/50332107721)
+also predate the namespace migration. Check the Actions run for this revision
+separately. The public targets retain their names and statements.
+
+The historical work lists include modules outside the final import closure. Only 162 of the 176
 affected downstream modules are reachable here, along with all 795 compact
 GRH modules. The separate literature-based development with four explicit
 inputs is outside this proof chain. The paper's general quantitative
