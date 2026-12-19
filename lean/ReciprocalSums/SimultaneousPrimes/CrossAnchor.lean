@@ -3,7 +3,7 @@ import ReciprocalSums.SimultaneousPrimes.CrossSeven
 import ReciprocalSums.SimultaneousPrimes.CrossToSeed
 
 /-! No selection of a second point or a different prime sample.
-    The two pending inputs are the fixed-form joint prime selection
+    The reduction assumes the fixed-form joint prime selection
     and the realization of one specified descent class. -/
 namespace ReciprocalSums.CrossX
 open ReciprocalSums.CrossPrime

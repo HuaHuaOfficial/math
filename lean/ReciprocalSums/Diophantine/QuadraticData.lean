@@ -26,9 +26,8 @@ theorem actual_quadratic_data (s : Sample K ε m) (T : ℕ) :
   exact ⟨p,hp,χ,hT,hmod,hc,hl,hχ,⟨σ,hσ⟩,degree_two χ hσ,companion_tate s hc hχ,
     companion_corank ℚ_[2] s hc hχ hσ⟩
 
-/-- A sufficient, still unproved, direct analytic input. No claim that
-every companion must work: a weaker existence version may also use the
-two lemmas of the preceding descent arguments directly. -/
+/-- A sufficient analytic hypothesis for the reduction to CenterInput.
+A weaker existence hypothesis can use the preceding descent lemmas directly. -/
 def QuadraticCenterInput : Prop :=
   ∀ (K : ℕ) (ε m : ℚ), Sample K ε m → ∃ T : ℕ,
     ∀ (p : ℕ) [Fact p.Prime] (χ : Quad ℚ), CompanionData T m p χ → Diagram m χ

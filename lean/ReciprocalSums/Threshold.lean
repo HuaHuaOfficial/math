@@ -25,7 +25,7 @@ Lean 4.36.0 and Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
 
 Theorem of A. Bremner and Tho Nguyen Xuan, doi:10.1142/S1793042118500768,
 in the range needed here. This elementary implementation uses the Jacobi
-symbol and a reduced two-variable pair. See four_jacobi.md for a proof.
+symbol and a reduced two-variable pair.
 The original obstruction is used by the paper entry.
 -/
 

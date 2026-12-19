@@ -4,7 +4,7 @@ import ReciprocalSums.GaloisCohomology.CTCurve
 Continuous first cohomology of the geometric points, for every rational
 Weierstrass model. The general construction uses the Krull topology on
 the absolute Galois group and the discrete topology on the coefficients.
-Adapted from ReciprocalSums.Arithmetic.HOne.lean and ReciprocalSums.Arithmetic.HRes.lean.
+Adapted from the modules ReciprocalSums.Arithmetic.HOne and ReciprocalSums.Arithmetic.HRes.
 -/
 noncomputable section
 namespace G5.CTSk

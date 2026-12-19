@@ -6409,7 +6409,7 @@ private theorem priced {L B H u : ℝ}
     mul_le_mul_of_nonneg_right hl hp.le,he]
 
 /-- Actual common initial-segment asymptotic at all reduced progressions with
-step d < exp((log(2DX))^(1/10)), for the same selected zero as in C07.
+step d < exp((log(2DX))^(1/10)), using the zero selected by pageData D X.
 The factor is the true sharp whole interval and the exact Cramér sieve. -/
 theorem page_progressions (hD : 1 ≤ D) :
     ∀ᶠ X : ℕ in atTop, ∀ (d : ℕ) [NeZero d], (d:ℝ) < level (spanN D X) →
@@ -6541,7 +6541,7 @@ variable {D X : ℕ}
 def APprice (H : ℕ) := (H:ℝ) * Real.exp (-(width H/2))
 
 /-- This is an assertion on primes only. It does not involve a Gowers norm
-or a sieve surrogate. It asks for the same C07 real zero on every prefix. -/
+or a sieve surrogate. It asks for the same selected real zero on every prefix. -/
 def PrimeAP (D : ℕ) : Prop :=
     ∀ᶠ X : ℕ in atTop, ∀ (d : ℕ) [NeZero d], (d:ℝ) < level (spanN D X) →
       ∀ a : ZMod d, IsUnit a → ∀ N : ℕ, 1 ≤ N → N ≤ spanN D X →

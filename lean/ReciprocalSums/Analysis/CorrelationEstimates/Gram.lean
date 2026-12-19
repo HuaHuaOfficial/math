@@ -7,7 +7,7 @@ namespace ReciprocalSums.Analysis.CorrelationEstimates
 set_option autoImplicit false
 set_option maxHeartbeats 1400000
 
-/- Generalization of ReciprocalSums.Analysis.BilinearSums.Bilinear23 to kernels depending on both arguments. -/
+/- Bilinear estimates for kernels depending on both arguments. -/
 def mask (H : ℕ) (w : ℕ → ℕ → ℂ) (m n : ℕ) : ℂ := if m*n ≤ H then w m n else 0
 
 /-- No primes, divisor weights or Moebius factors in this correlation. -/

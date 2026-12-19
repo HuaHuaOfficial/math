@@ -14,13 +14,13 @@ Without (a), even for a badly approximable 1D torus niltest `T(n) = e(α n^r)`, 
 a diagonal orbit `g_U(n) = (α(a^r - b^r)n^r, α(a^r - b^r)n^r)` with observable `Ψ_U(x₁, x₂) = e(x₁)`,
 making `ReciprocalSums.Analysis.ShortIntervals.PairFactors` hold for 100% of pairs `(a, b)`.
 
-Yet `Pair24.large_pair` already produces `U = piNiltest ds (pairTest T a b) h0 h2 hq`, for which
+Yet `ReciprocalSums.Analysis.ShortIntervals.large_pair` already produces `U = piNiltest ds (pairTest T a b) h0 h2 hq`, for which
 (a) holds by `rfl` and (b) holds by `piNiltest_vertical` (`G0050.lean`).
 
 ## Main Results
 1. `StrictPairFactors`: tightens `ReciprocalSums.Analysis.ShortIntervals.PairFactors` with both (a) and (b), preserving the full
    product model existence condition.
-2. `strict_large_pair` & `strict_long_only`: zero-cost upgrade of `Pair24.large_pair` and
+2. `strict_large_pair` & `strict_long_only`: zero-cost upgrade of `ReciprocalSums.Analysis.ShortIntervals.large_pair` and
    `ReciprocalSums.Analysis.TorusEstimates.long_only` to `StrictPairFactors`, retaining per-pair length `len H U j z.1 z.2` on
    the exceptional sum.
 3. `strip_pairs_card_le`: unconditional hyperbola-boundary strip cardinality bound valid on
@@ -71,7 +71,7 @@ theorem strictPairFactors_to_pairFactors {T : Test D} {η : L →ₗ[ℚ] ℚ} {
   rcases hs with ⟨e, ω, hf, he, U, hUcomp, hUeval, _, _, hfac⟩
   exact ⟨e, ω, hf, he, U, hUcomp, hUeval, hfac⟩
 
-/-- Zero-cost upgrade of `Pair24.large_pair` to `StrictPairFactors`:
+/-- Zero-cost upgrade of `ReciprocalSums.Analysis.ShortIntervals.large_pair` to `StrictPairFactors`:
 `piNiltest` satisfies the orbit lock by `rfl` and verticality by `piNiltest_vertical`. -/
 theorem strict_large_pair (r : ℕ) (hs : 2 ≤ r) :
     ∃ C : ℕ, 2 ≤ C ∧ ∀ {L : Type} [LieRing L] [LieAlgebra ℚ L] {d : ℕ}

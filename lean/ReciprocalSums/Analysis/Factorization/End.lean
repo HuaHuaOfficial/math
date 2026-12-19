@@ -11,8 +11,8 @@ attribute [local instance] NativeCyclicModel.lie NativeCyclicModel.algebra
   NativeCyclicModel.topology NativeCyclicModel.topologicalAdd
   NativeCyclicModel.continuousSMul NativeCyclicModel.hausdorff
 
-/- The high-step and low-step consumers are extracted from StepOne25
-and Exception25 so that geometric hypotheses are not used for HighTail. -/
+/- Separate high-step and low-step arguments keep the geometric hypotheses
+out of the proof of HighTail. -/
 theorem high_of_step (h : HighStepInput) : ReciprocalSums.PrimesInNumberFields.HighTail := by
   have hl : ReciprocalSums.Analysis.BilinearSums.LocalInput reducedVertical := by
     apply ReciprocalSums.Analysis.BilinearSums.osc_local

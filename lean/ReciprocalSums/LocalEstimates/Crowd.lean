@@ -1,7 +1,7 @@
 import ReciprocalSums.LocalEstimates.Gale
 import ReciprocalSums.LocalEstimates.Odds
 import ReciprocalSums.QuadraticOrders.OrderCut
-/-! Exact transfer from H45, avoiding the distinct axes' tooth-clock declarations. -/
+/-! Transfer to the crowded case for distinct axes. -/
 set_option autoImplicit false
 set_option maxHeartbeats 280000
 noncomputable section

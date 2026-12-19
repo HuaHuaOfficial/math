@@ -18,7 +18,7 @@ variable {L : Type} [LieRing L] [LieAlgebra ℚ L] {s d : ℕ}
 
 def sliceCost (B : ℝ) (n : ℕ) : ℝ := ((max B (n:ℝ) + 2)^8 + 2)^4
 
-/-- Ready31 controls the forward basis change. The axis coefficients need
+/-- The hypothesis controls the forward basis change. The axis coefficients need
 the inverse matrix, and cannot be estimated by reusing the forward bound. -/
 theorem axis_height {B : ℝ}
     (he : ∀ i j, rationalLogHeight

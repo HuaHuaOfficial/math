@@ -2,7 +2,7 @@ import ReciprocalSums.Diophantine.Alternating
 
 /-! A narrow receiver at the actual arithmetic family. Neither an ambient
 perfect pairing nor a statement about all Legendre curves is required by
-this route. The remaining rank input is an open arithmetic task. -/
+this route. The reduction takes SampleRank as a hypothesis. -/
 namespace ReciprocalSums.EllipticCurves
 open ReciprocalSums.Diophantine.Cover ReciprocalSums.Diophantine.Plan ReciprocalSums.Diophantine.Grid ReciprocalSums.Diophantine.Cell ReciprocalSums.Diophantine.Residue ReciprocalSums.Diophantine.Selected
 open ReciprocalSums.Diophantine.Scaled ReciprocalSums.Diophantine.Terminal Reciprocal

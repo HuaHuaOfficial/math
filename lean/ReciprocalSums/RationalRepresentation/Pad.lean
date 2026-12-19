@@ -4,7 +4,7 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Logic.Equiv.Basic
 
-/-! QD10, §1. A single five-coordinate witness, rescaled just once.
+/-! A single five-coordinate witness, rescaled just once.
 The additional entries all equal the arithmetic mean.  Its two special
 indices can be placed at any ordered pair in the final dimension. -/
 namespace ReciprocalSums.RationalRepresentation

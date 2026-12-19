@@ -62,8 +62,8 @@ order. Resume only at a completed batch boundary. A fresh build starts at zero.
   translating public names in the theorem types to their new namespaces and
   recording Lean's 64-bit hash of universe parameters and the type. It omits
   private, internal, duplicate and selected generated declarations. Missing
-  names or differing paper fingerprints fail the check. Other differences
-  are printed for review. Fingerprints are change detectors. They can differ
+  or duplicate names, an incomplete index or differing paper fingerprints
+  fail the check. Other differences are printed for review. Fingerprints are change detectors. They can differ
   for definitionally equal expressions and do not prove equivalence.
 * [VerifyClosure.lean](../lean/VerifyClosure.lean) reads the compiled import
   graph from `ReciprocalSums`, including split module data. It requires 5,515

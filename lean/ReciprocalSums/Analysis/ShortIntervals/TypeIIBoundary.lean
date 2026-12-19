@@ -11,7 +11,7 @@ import ReciprocalSums.Analysis.ShortIntervals.Shell
    into:
    - Diagonal `a = b` (bounded unconditionally by `H`),
    - Short-window hyperbola boundary `a ≠ b ∧ len H U j a b ≤ Lcut` (bounded by `Lcut * card`),
-   - Off-diagonal long-window core `a ≠ b ∧ Lcut < len H U j a b` (where `Scale24.pair_save` applies).
+   - Off-diagonal long-window core `a ≠ b ∧ Lcut < len H U j a b` (where `pair_save` applies).
 -/
 
 open OAI.Erdos3 OAI.Erdos3.RationalFilteredNilmanifold OAI.Problem337 ReciprocalSums.Analysis.BilinearSums Finset
@@ -156,7 +156,7 @@ theorem correlations_split_three_ways {H U V j Lcut : ℕ}
             exact (clipped_norm_le ha_pos hb_pos hw).trans (by exact_mod_cast hmem.2.2)
       _ = (Lcut : ℝ) * ((shortPairs H U V j Lcut).card : ℝ) := by
             rw [sum_const, nsmul_eq_mul, mul_comm]
-  -- 3. Rewrite off-diagonal long-window core via `Shell24.clipped`.
+  -- 3. Rewrite off-diagonal long-window core via `clipped`.
   have hlong : ∑ p ∈ longOffDiagPairs H U V j Lcut, F p =
       ∑ p ∈ longOffDiagPairs H U V j Lcut,
         ‖∑ m ∈ Ioc (left U j) (left U j + len H U j p.1 p.2),

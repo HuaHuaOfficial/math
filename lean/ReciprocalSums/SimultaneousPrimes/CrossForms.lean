@@ -126,7 +126,7 @@ theorem four_discriminant (r d : ℤ) :
     disc (four r d) = (r-9*d)*(r-25*d) := by
   simp [disc, four] <;> ring
 
-/-- Numerator and denominator in the P57 parameter m=a/b.
+/-- Numerator and denominator in the rational parameter m=a/b.
     The quadratic is *not* divided by any of its local factors here. -/
 theorem six_quadratic (a b r s : ℤ) :
     V (six a b) r s none =

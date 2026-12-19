@@ -1,6 +1,6 @@
 import ReciprocalSums.Analysis.VerticalCharacters.Prefix
 
-/- Derived from DilationAlign30 lines 402ff. The kernel witness is now explicit. -/
+/- Dilation alignment with an explicit kernel witness. -/
 
 open Finset Module OAI.Erdos3 OAI.Erdos3.NilpotentLieFiltration OAI.Erdos3.RationalFilteredNilmanifold
 open OAI.Erdos3.VectorPolynomial ReciprocalSums.Analysis.ShortIntervals ReciprocalSums.JointRecurrence ReciprocalSums.ReturnTimes

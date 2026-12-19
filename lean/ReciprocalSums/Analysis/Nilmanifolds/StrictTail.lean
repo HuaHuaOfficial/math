@@ -7,7 +7,7 @@ noncomputable section
 namespace ReciprocalSums.Analysis.Nilmanifolds
 set_option autoImplicit false
 set_option maxHeartbeats 6500000
-/- Adapted from StrictPair28 and ReciprocalSums.Analysis.DyadicTails.Tail27. Narrow exceptional pairs already
+/- Narrow exceptional pairs
 fit inside the per-pair geometric budget, including on the first active shell. -/
 theorem wide_only (r A : ℕ) (hr : Need r) :
     ∃ C : ℕ, 2 ≤ C ∧ ∀ᶠ H : ℕ in atTop,

@@ -2,8 +2,8 @@ import ReciprocalSums.Analysis.CorrelationEstimates.StepOne
 import ReciprocalSums.AnalyticNumberTheory.Major
 
 /-!
-Same-H completion for frozen coefficients. This file is independent of the
-GSI02 contraposition: no unproved high-step bound is used. The only analytic
+Same-H completion for frozen coefficients. The proof uses no
+additional high-step bound. The only analytic
 weight in the unconditional specialization is ReciprocalSums.FourierEstimates.signal (upper H).
 -/
 open OAI.Erdos3

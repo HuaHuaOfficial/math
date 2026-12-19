@@ -220,7 +220,7 @@ theorem realifyFunctional_rational_grid {m Dψ : ℕ}
     _ = (z idx : ℝ) * (c i : ℝ) := by rw [hm_eq, hc_eq]
 
 /-- **Master Single-Pair Horizontal Bohr Theorem**:
-Combines `HorizontalExtract28.exists_minimal_grade_horizontal_functional` with exact BCH
+Combines `exists_minimal_grade_horizontal_functional` with exact BCH
 additivity to convert any `ControlledSymbolFactorization` into a quantitative Bohr
 approximation at the minimal proper grade `1 ≤ k ≤ s`. -/
 theorem controlledSymbolFactorization_horizontal_bohr (hs : 1 ≤ s)

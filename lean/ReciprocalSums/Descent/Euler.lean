@@ -2,9 +2,8 @@ import ReciprocalSums.Descent.Tame
 import ReciprocalSums.Descent.Digit
 import ReciprocalSums.Diophantine.ResidualEuler
 
-/-! now with *specified* arithmetic translations and an
-independent proof of the constant term for the Eisenstein ratio.
-This is not yet an elliptic-curve comparison theorem. -/
+/-! The constant term of the Eisenstein ratio for specified arithmetic
+translations. The argument is independent of the elliptic-curve comparison. -/
 noncomputable section
 namespace ReciprocalSums.EllipticCurves.Center.Receiver.CM
 open NumberField PowerSeries ReciprocalSums.EllipticCurves.Horizontal

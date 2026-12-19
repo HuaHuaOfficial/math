@@ -12,6 +12,7 @@ unsafe def main (args : List String) : IO Unit := do
   let some index := args.head? | throw (IO.userError "expected a statement index")
   let mut moduleName := ""
   let mut types : Std.HashMap Name UInt64 := {}
+  let mut seen : Std.HashSet String := {}
   let mut checked := 0
   let mut changes := 0
   let mut missing := 0
@@ -20,6 +21,8 @@ unsafe def main (args : List String) : IO Unit := do
     if line.isEmpty then continue
     let [modName, symbol, expected] := line.trimAscii.toString.splitOn "\t"
       | throw (IO.userError "malformed statement index")
+    if seen.contains symbol then throw (IO.userError s!"duplicate theorem {symbol}")
+    seen := seen.insert symbol
     if modName != moduleName then
       moduleName := modName
       let path ← findOLean modName.toName
@@ -44,4 +47,5 @@ unsafe def main (args : List String) : IO Unit := do
       roots := roots + 1
     checked := checked + 1
   IO.println s!"theorems found={checked} missing={missing} changed={changes} matching paper roots={roots}"
-  unless roots == 2 && missing == 0 do throw (IO.userError "missing theorems or changed paper statements")
+  unless checked == 22143 && roots == 2 && missing == 0 do
+    throw (IO.userError "incomplete theorem index or changed paper statements")
