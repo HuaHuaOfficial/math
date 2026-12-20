@@ -59,11 +59,14 @@ order. Resume only at a completed batch boundary. A fresh build starts at zero.
 * [VerifyStatements.lean](../lean/VerifyStatements.lean) checks the presence
   of 22,143 named theorems in the [migration index](statements.tsv), including
   both paper targets. The index was produced from local baseline objects by
-  translating public names in the theorem types to their new namespaces and
+  translating the names referenced by the types, including generated proof
+  constants, private declarations and module-derived instance names, and
   recording Lean's 64-bit hash of universe parameters and the type. It omits
   private, internal, duplicate and selected generated declarations. Missing
   or duplicate names, an incomplete index or differing paper fingerprints
-  fail the check. Other differences are printed for review. Fingerprints are change detectors. They can differ
+  fail the check. The script reports other differences for review and CI
+  requires zero differences across all 22,143 entries.
+  Fingerprints are change detectors. They can differ
   for definitionally equal expressions and do not prove equivalence.
 * [VerifyClosure.lean](../lean/VerifyClosure.lean) reads the compiled import
   graph from `ReciprocalSums`, including split module data. It requires 5,515
@@ -90,11 +93,12 @@ arithmetic progressions (109) and the independent project subgraph (2,694)
 do not import one another. The last 195 modules join their outputs. The
 partition is computed from the checked import graph. Each batch uses a fresh
 Ubuntu runner. Normal builds download artifacts only from the same run.
-The final job counts the compiled modules and runs both checkers.
+The final job counts the compiled modules and runs all three checks.
 
-For a checker-only change on the same branch, a push with `[replay only]`
+For a checker or reference index change on the same branch, a push with `[replay only]`
 in the commit message and a `Replay-Run: <run ID>` Git trailer can reuse
-all 19 build batches from the immediate parent. CI verifies their source
+all 19 build batches from a push or manual build of the immediate parent.
+CI verifies their source
 commit, repository, branch, workflow, batch success and availability. The
 entire Lean tree except `VerifyClosure.lean` must be unchanged. Manual dispatch
 always performs the full build. The replay job reports its stages separately.

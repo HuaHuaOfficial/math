@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [lean/mathematical-names, main]
-    paths: ['lean/**', '.github/workflows/g5.yml', 'verification/ci.sh', 'verification/replay.sh', 'verification/statements.tsv']
+    paths: ['SHA256SUMS', 'lean/**', '.github/workflows/g5.yml', 'verification/ci.sh', 'verification/replay.sh', 'verification/statements.tsv']
 permissions:
   contents: read
 
@@ -216,7 +216,8 @@ jobs:
           api="repos/$GITHUB_REPOSITORY/actions/runs/$run"
           gh api "$api" | jq -e --arg sha "$parent" --arg repo "$GITHUB_REPOSITORY" --arg branch "$GITHUB_REF_NAME" '
             .head_sha == $sha and .head_repository.full_name == $repo and
-            .head_branch == $branch and .event == "push" and .path == ".github/workflows/g5.yml"'
+            .head_branch == $branch and (.event == "push" or .event == "workflow_dispatch") and
+            .path == ".github/workflows/g5.yml"'
           gh api "$api/jobs?per_page=100" | jq -e '
             [.jobs[] | select(.name != "replay" and .conclusion == "success")] | length == 19'
           gh api "$api/artifacts?per_page=100" | jq -e '
