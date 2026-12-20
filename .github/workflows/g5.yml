@@ -160,14 +160,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     needs: [independent_5]
-    env: {SECTION: Independent, FIRST: "2250", LIMIT: "2694", WORKERS: "3"}
+    env: {SECTION: Independent, FIRST: "2250", LIMIT: "2712", WORKERS: "3"}
     steps: *extend
 
   paper_1:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     needs: [modularity_4, dirichlet_4, progressions_4, independent_6]
-    env: {SECTION: Paper, FIRST: "0", LIMIT: "195", WORKERS: "3"}
+    env: {SECTION: Paper, FIRST: "0", LIMIT: "207", WORKERS: "3"}
     steps: &combine
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -239,7 +239,7 @@ jobs:
         run: bash verification/replay.sh 12 15
       - name: Replay layers 17 through 32
         run: bash verification/replay.sh 16 31
-      - name: Replay layer 33 and audit both theorem roots
+      - name: Replay layer 33 and audit all six theorem roots
         run: bash verification/replay.sh 32 32
       - name: Verify complete replay
         run: |
@@ -249,4 +249,8 @@ jobs:
           done
           grep -F 'checked ReciprocalSums.theorem_1_2:' "$RUNNER_TEMP/stage-33.log"
           grep -F 'checked ReciprocalSums.theorem_1_3:' "$RUNNER_TEMP/stage-33.log"
+          grep -F 'checked ReciprocalSums.theorem_6_1:' "$RUNNER_TEMP/stage-33.log"
+          grep -F 'checked ReciprocalSums.theorem_6_1_open:' "$RUNNER_TEMP/stage-33.log"
+          grep -F 'checked ReciprocalSums.theorem_6_1_selected:' "$RUNNER_TEMP/stage-33.log"
+          grep -F 'checked ReciprocalSums.theorem_10_1:' "$RUNNER_TEMP/stage-33.log"
           echo 'project kernel replay OK'

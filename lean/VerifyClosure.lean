@@ -4,7 +4,7 @@ import Lean.Util.FoldConsts
 
 /- Read the entire project import closure starting at the paper. Replay every safe
    project declaration over only Lean and the pinned external library imports.
-   The two paper roots are then audited separately for transitive axioms. -/
+   The paper roots are then audited separately for transitive axioms. -/
 open Lean
 
 private def externalModule (n : Name) : Bool :=
@@ -82,9 +82,14 @@ unsafe def main (args : List String) : IO Unit := do
       cs := cs.insert ci.name ci
   IO.println s!"closure: {seen.size} project modules, {cs.size} safe declarations, {skipped} unsafe/partial helpers excluded"
   (← IO.getStdout).flush
-  unless seen.size == 5515 do throw (IO.userError "unexpected project size")
+  unless seen.size == 5545 do throw (IO.userError "unexpected project size")
   unless split.size == 1723 do throw (IO.userError "unexpected split module count")
-  let roots := #[`ReciprocalSums.theorem_1_2, `ReciprocalSums.theorem_1_3]
+  let roots := #[`ReciprocalSums.theorem_1_2,
+    `ReciprocalSums.theorem_1_3,
+    `ReciprocalSums.theorem_6_1,
+    `ReciprocalSums.theorem_6_1_open,
+    `ReciprocalSums.theorem_6_1_selected,
+    `ReciprocalSums.theorem_10_1]
   let mut stages : Std.HashMap Name Nat := {}
   let mut groups : Array (Array Name) := #[]
   let mut last : Array Name := #[]

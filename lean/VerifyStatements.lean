@@ -35,7 +35,13 @@ unsafe def main (args : List String) : IO Unit := do
       types := {}
       for ci in md.constants do
         if ci.isTheorem then types := types.insert ci.name (fingerprint ci)
-    let isRoot := symbol == "ReciprocalSums.theorem_1_2" || symbol == "ReciprocalSums.theorem_1_3"
+    let isRoot := [
+      "ReciprocalSums.theorem_1_2",
+      "ReciprocalSums.theorem_1_3",
+      "ReciprocalSums.theorem_6_1",
+      "ReciprocalSums.theorem_6_1_open",
+      "ReciprocalSums.theorem_6_1_selected",
+      "ReciprocalSums.theorem_10_1"].contains symbol
     let some value := types[symbol.toName]? | do
       missing := missing + 1
       IO.println s!"missing theorem {symbol} in {modName}"
@@ -47,5 +53,5 @@ unsafe def main (args : List String) : IO Unit := do
       roots := roots + 1
     checked := checked + 1
   IO.println s!"theorems found={checked} missing={missing} changed={changes} matching paper roots={roots}"
-  unless checked == 22143 && roots == 2 && missing == 0 do
+  unless checked == 22147 && roots == 6 && missing == 0 && changes == 0 do
     throw (IO.userError "incomplete theorem index or changed paper statements")
