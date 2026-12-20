@@ -66,7 +66,7 @@ def prepare():
         if name not in seen:
             seen.add(name)
             pending.extend(modules[name][0])
-    require(len(modules) == 5515 and seen == modules.keys(), "unexpected paper closure")
+    require(len(modules) == 5545 and seen == modules.keys(), "unexpected paper closure")
     print(f"Verified {len(modules)} sources and {len(pins)} dependency pins", flush=True)
     return modules
 

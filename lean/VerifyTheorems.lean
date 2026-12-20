@@ -2,11 +2,11 @@ import Lean
 import Lean.Replay
 import Lean.Util.FoldConsts
 
-/-! Replay just the paper corollaries over the explicitly named checked imports. -/
+/-! Replay the two paper entry modules over the explicitly named checked imports. -/
 open Lean
 unsafe def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let mods := [`ReciprocalSums]
+  let mods := [`ReciprocalSums.Quantitative.Theorems, `ReciprocalSums]
   let mut imps : Array Import := #[]
   let mut cs : Std.HashMap Name ConstantInfo := {}
   let mut roots : Array Name := #[]
@@ -37,7 +37,9 @@ unsafe def main : IO Unit := do
     IO.println s!"{m} constants={md.constants.size} theorems={thms}"
   IO.println s!"base imports {imps.map (·.module)}"
   for i in imps do
-    unless [`Init, `ReciprocalSums.RationalLevelSets, `ReciprocalSums.Threshold].contains i.module do
+    unless [`Init, `ReciprocalSums.RationalLevelSets, `ReciprocalSums.Threshold,
+        `ReciprocalSums.Quantitative.RealScales, `ReciprocalSums.Quantitative.LocalOpenSets,
+        `ReciprocalSums.Quantitative.GeneralHypotheses, `ReciprocalSums.Quantitative.SimultaneousValues].contains i.module do
       throw (IO.userError s!"unexpected import {i.module}")
   let (_, st) ← importModulesCore imps |>.run
   let env ← finalizeImport st imps {} 0 false false (isModule := true)
@@ -72,7 +74,11 @@ unsafe def main : IO Unit := do
         `Reciprocal.original_four_family, `Reciprocal.threshold_lower]),
       (`ReciprocalSums.theorem_1_3, [`ReciprocalSums.RationalRepresentation.full_extension,
         `ReciprocalSums.unique_endpoints, `ReciprocalSums.product_density,
-        `ReciprocalSums.product_range])] do
+        `ReciprocalSums.product_range]),
+      (`ReciprocalSums.theorem_6_1, [`ReciprocalSums.Quantitative.all_frames]),
+      (`ReciprocalSums.theorem_6_1_open, [`ReciprocalSums.Quantitative.all_frames]),
+      (`ReciprocalSums.theorem_6_1_selected, [`ReciprocalSums.Quantitative.all_frames]),
+      (`ReciprocalSums.theorem_10_1, [`ReciprocalSums.Quantitative.all_frames])] do
     unless cs.contains root do throw (IO.userError s!"missing new root {root}")
     let mut stack := #[root]
     let mut seen : Std.HashSet Name := {}

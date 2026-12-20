@@ -1,6 +1,27 @@
 # Reproducing the Lean proofs
 
-The two targets are `ReciprocalSums.theorem_1_2` and `ReciprocalSums.theorem_1_3`.
+Import `ReciprocalSums` to access the four paper theorems. All names below
+are in the `ReciprocalSums` namespace.
+
+| Paper | Lean declaration | Scope |
+|---|---|---|
+| 1.2 | [`theorem_1_2`](../lean/ReciprocalSums.lean) | The five-variable threshold and the four-variable obstruction |
+| 1.3 | [`theorem_1_3`](../lean/ReciprocalSums.lean) | Rational ranges, primitive endpoints, density and infinitude |
+| 6.1 | [`theorem_6_1`](../lean/ReciprocalSums/Quantitative/Theorems.lean) | Five prime values with prescribed local valuations |
+| 6.1 | [`theorem_6_1_open` and `theorem_6_1_selected`](../lean/ReciprocalSums/Quantitative/LocalOpenSets.lean) | Choice of congruence balls in the given p-adic open sets and the bound for any admissible choice |
+| 10.1 | [`theorem_10_1`](../lean/ReciprocalSums/Quantitative/Theorems.lean) | One quadratic form and any fixed number `k ≥ 2` of linear forms |
+
+The [count](../lean/ReciprocalSums/Quantitative/CongruenceClasses.lean)
+is a lower bound of order `H² / (log H)^(k+1)` for **every sufficiently
+large real H**. Each witness is a coprime integer pair in the specified open
+rectangle at scale H. Removing the fixed local factors gives distinct primes
+outside the prescribed set. The [general hypotheses](../lean/ReciprocalSums/Quantitative/GeneralHypotheses.lean)
+allow the two coordinate forms in any positions. The proof uses a
+[smaller rectangle](../lean/ReciprocalSums/Quantitative/PrimitivePairs.lean)
+and [scale interpolation](../lean/ReciprocalSums/Quantitative/RealScales.lean)
+to cover the full range of real scales. The quantitative development can
+also be imported on its own as `ReciprocalSums.Quantitative.Theorems`.
+
 Start in a fresh checkout of this revision. Use Git, Python 3.11 or later and
 [elan](https://github.com/leanprover/elan) with its bin directory on PATH.
 Use a short checkout path on Windows. The first run needs network access for
@@ -53,27 +74,26 @@ order. Resume only at a completed batch boundary. A fresh build starts at zero.
 
 ## What the checks establish
 
-* [VerifyTheorems.lean](../lean/VerifyTheorems.lean) replays the paper entry
-  over its imports, audits the reachable axioms and checks seven required
-  links from the two named theorems.
+* [VerifyTheorems.lean](../lean/VerifyTheorems.lean) replays both entry modules
+  over their imports, audits the reachable axioms and checks eleven required
+  links, including all four quantitative declarations' use of `all_frames`.
 * [VerifyStatements.lean](../lean/VerifyStatements.lean) checks the presence
-  of 22,143 named theorems in the [migration index](statements.tsv), including
-  both paper targets. The index was produced from local baseline objects by
+  of 22,147 named theorems in the [migration index](statements.tsv), including
+  all six entry declarations. The index was produced from local baseline objects by
   translating the names referenced by the types, including generated proof
   constants, private declarations and module-derived instance names, and
   recording Lean's 64-bit hash of universe parameters and the type. It omits
   private, internal, duplicate and selected generated declarations. Missing
   or duplicate names, an incomplete index or differing paper fingerprints
-  fail the check. The script reports other differences for review and CI
-  requires zero differences across all 22,143 entries.
+  fail the check. Both local and CI verification require all 22,147 entries to match.
   Fingerprints are change detectors. They can differ
   for definitionally equal expressions and do not prove equivalence.
 * [VerifyClosure.lean](../lean/VerifyClosure.lean) reads the compiled import
-  graph from `ReciprocalSums`, including split module data. It requires 5,515
+  graph from `ReciprocalSums`, including split module data. It requires 5,545
   project modules, rejects project axioms and replays safe declarations in
   Lean's kernel in 33 stages. The first 32 process 1,723 split modules by
   dependency depth using exported interfaces of earlier layers. The final
-  stage imports these checked modules and replays the remaining 3,792 modules
+  stage imports these checked modules and replays the remaining 3,822 modules
   before auditing the theorem roots. Each stage runs in a fresh process.
   Use the command above without extra arguments for a full local replay.
   Passing an inventory and a zero-based stage index checks only that stage.
@@ -89,8 +109,8 @@ order. Resume only at a completed batch boundary. A fresh build starts at zero.
 The [workflow](../.github/workflows/g5.yml) starts on relevant pushes to
 `lean/mathematical-names` and `main` and supports manual dispatch once present on the
 default branch. Four sections build concurrently. Modularity (1,722 modules), Dirichlet (795),
-arithmetic progressions (109) and the independent project subgraph (2,694)
-do not import one another. The last 195 modules join their outputs. The
+arithmetic progressions (109) and the independent project subgraph (2,712)
+do not import one another. The last 207 modules join their outputs. The
 partition is computed from the checked import graph. Each batch uses a fresh
 Ubuntu runner. Normal builds download artifacts only from the same run.
 The final job counts the compiled modules and runs all three checks.
@@ -119,7 +139,6 @@ separately. The public targets retain their names and statements.
 The historical work lists include modules outside the final import closure. Only 162 of the 176
 affected downstream modules are reachable here, along with all 795 compact
 GRH modules. The separate literature-based development with four explicit
-inputs is outside this proof chain. The paper's general quantitative
-Theorems 6.1 and 10.1 have no equivalent complete Lean statement here.
+inputs is outside this proof chain. The quantitative proofs use the general row count and are checked alongside the original results.
 Kernel acceptance does not establish correspondence with every claim in
 the manuscript or substitute for mathematical peer review.

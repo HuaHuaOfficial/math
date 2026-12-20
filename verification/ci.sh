@@ -53,11 +53,11 @@ if [[ "$GITHUB_JOB" == replay || "${SECTION:-}" == Dirichlet || "${SECTION:-}" =
   fi
 fi
 if [[ "$GITHUB_JOB" == replay ]]; then
-  test "$(find .lake/build/lib/lean -name '*.olean' | wc -l)" -eq 5515
+  test "$(find .lake/build/lib/lean -name '*.olean' | wc -l)" -eq 5545
   lake env lean --trust=0 --tstack=400000 -j2 --run VerifyTheorems.lean
   lake env lean --trust=0 --tstack=400000 -j2 --run VerifyStatements.lean ../verification/statements.tsv |
     tee "$RUNNER_TEMP/statements.log"
-  grep -Fxq 'theorems found=22143 missing=0 changed=0 matching paper roots=2' "$RUNNER_TEMP/statements.log"
+  grep -Fxq 'theorems found=22147 missing=0 changed=0 matching paper roots=6' "$RUNNER_TEMP/statements.log"
   exit 0
 fi
 list_files() {
