@@ -12,7 +12,13 @@ First public preprint. Peer review is pending. Independent verification and math
 
 The preprint studies positive integer representations by symmetric reciprocal sums. Its main results establish the five-variable threshold, the exact rational ranges for five or more variables, and density of normalized primitive solutions with pairwise distinct coordinates above the lower endpoint.
 
-The paper presents a mathematical argument and describes a separate Lean formalization of its main theorems. The initial release includes the manuscript, the Lean statements and proofs at the paper's main entry point, and recorded verification results. The complete portable dependency tree and independent cold-build instructions are forthcoming.
+## Lean verification
+
+This revision includes the complete project import closure for Theorems 1.2 and 1.3, with 5,515 Lean modules, pinned external dependencies and two kernel checkers. The [reproduction guide](verification/reproduce.md) explains how to build the project from source and how to check the result.
+
+[Lean entry point](lean/ReciprocalSums.lean) · [Mathematical modules](lean/ReciprocalSums) · [Source inventory](lean/sources.tsv) · [Third-party credits and licenses](THIRD_PARTY.md) · [GitHub Actions](https://github.com/HuaHuaOfficial/math/actions)
+
+The original [v1.0.0 snapshot](https://github.com/HuaHuaOfficial/math/releases/tag/v1.0.0) and the preprint DOI refer to the initial publication. Use this revision for the complete Lean sources. The quantitative Theorems 6.1 and 10.1 remain outside the formalized statements.
 
 ## Declaration of AI-assisted research
 

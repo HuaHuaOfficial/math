@@ -1,8 +1,8 @@
-import RationalLevelSets
-import G5Boundary
+import ReciprocalSums.RationalLevelSets
+import ReciprocalSums.Threshold
 
 /-! The three functions of Theorem 1.3, with normalized witnesses.
-The density theorem is imported from the frozen proof. -/
+The density theorem is imported from the rational level-set development. -/
 noncomputable section
 set_option autoImplicit false
 set_option maxHeartbeats 650000
@@ -145,10 +145,6 @@ theorem determinant_norm (a b c d x y D : ℚ) :
     (a*x+b*y)*(c*D*y+d*x) - (a*D*y+b*x)*(c*x+d*y) =
       (a*d-b*c)*(x^2-D*y^2) := by ring
 
-#print axioms H25_representative
-#print axioms divided_unit
-#print axioms determinant_norm
-
 
 /-- The two definitions of the denominator agree term by term. -/
 theorem omit_eq (x : Fin n → ℕ) : omittedValue x = Reciprocal.value x := by
@@ -178,12 +174,6 @@ theorem theorem_1_2 :
     rw [omit_eq]
     exact Reciprocal.original_four_family s hs x hx
 
-#print axioms theorem_1_2
 
-#print axioms product_range
-#print axioms product_density
-#print axioms unique_endpoints
-#print axioms theorem_1_3
 end ReciprocalSums
 end
-
