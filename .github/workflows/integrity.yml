@@ -1,0 +1,47 @@
+name: Repository integrity
+on:
+  workflow_dispatch:
+  push:
+    branches: [lean/mathematical-names, main]
+permissions:
+  contents: read
+
+jobs:
+  integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify checksums and coverage of all tracked files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files -z -- ':!SHA256SUMS' | xargs -0 sha256sum --text | diff -u SHA256SUMS -
+      - name: Validate CITATION.cff against the CFF 1.2.0 schema
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/cff"
+          source "$RUNNER_TEMP/cff/bin/activate"
+          python3 -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+          python3 - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          from urllib.request import urlopen
+
+          import jsonschema
+          import yaml
+
+          url = "https://raw.githubusercontent.com/citation-file-format/citation-file-format/396f738fb025b1d8acdb02a56ffc923f95dc8999/schema.json"
+          with urlopen(url, timeout=30) as response:
+              schema = response.read()
+          if hashlib.sha256(schema).hexdigest() != "0b8d22140da702d766df318dcff3a91af2f39521298dcf36d76315fd99cc169b":
+              raise SystemExit("Unexpected CFF schema digest")
+          citation = yaml.safe_load(Path("CITATION.cff").read_text(encoding="utf-8"))
+          # PyYAML reads unquoted ISO dates as date objects.
+          data = json.loads(json.dumps(citation, default=str))
+          jsonschema.validate(data, json.loads(schema), format_checker=jsonschema.Draft7Validator.FORMAT_CHECKER)
+          PY

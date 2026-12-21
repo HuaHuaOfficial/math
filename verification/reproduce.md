@@ -106,9 +106,16 @@ order. Resume only at a completed batch boundary. A fresh build starts at zero.
 
 ## GitHub Actions
 
-The [workflow](../.github/workflows/g5.yml) starts on relevant pushes to
-`lean/mathematical-names` and `main` and supports manual dispatch once present on the
-default branch. Four sections build concurrently. Modularity (1,722 modules), Dirichlet (795),
+On every push to `main` or `lean/mathematical-names`, the [integrity check](../.github/workflows/integrity.yml)
+validates `CITATION.cff` and compares `SHA256SUMS` with all other tracked files in Git order.
+Changes confined to the manuscript, Markdown, citation metadata or checksums run only this check.
+
+The [Lean workflow](../.github/workflows/g5.yml) also runs when a push changes
+`lean/` (except Markdown), `verification/ci.sh`, `verification/replay.sh` or
+`verification/statements.tsv`. Use manual dispatch to test workflow-only changes
+or to request a full build of any revision.
+
+Four sections build concurrently. Modularity (1,722 modules), Dirichlet (795),
 arithmetic progressions (109) and the independent project subgraph (2,712)
 do not import one another. The last 207 modules join their outputs. The
 partition is computed from the checked import graph. Each batch uses a fresh

@@ -3,7 +3,13 @@ on:
   workflow_dispatch:
   push:
     branches: [lean/mathematical-names, main]
-    paths: ['SHA256SUMS', 'lean/**', '.github/workflows/g5.yml', 'verification/ci.sh', 'verification/replay.sh', 'verification/statements.tsv']
+    # SHA256SUMS covers documentation too. Check it on every push in integrity.yml.
+    paths:
+      - 'lean/**'
+      - '!lean/**/*.md'
+      - 'verification/ci.sh'
+      - 'verification/replay.sh'
+      - 'verification/statements.tsv'
 permissions:
   contents: read
 
