@@ -4,7 +4,7 @@
 
 Jianhua Yang · Preprint dated 18 December 2026.
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25372725.svg)](https://doi.org/10.5281/zenodo.25372725) · [Zenodo preprint](https://zenodo.org/records/25372725)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25471159.svg)](https://doi.org/10.5281/zenodo.25471159) · [Zenodo preprint](https://zenodo.org/records/25471159)
 
 [Read the paper (PDF)](paper/manuscript.pdf) · [LaTeX source](paper/manuscript.tex) · [Formalization status](verification/reproduce.md)
 
@@ -18,7 +18,7 @@ This revision includes the complete project import closure for Theorems 1.2, 1.3
 
 [Lean entry point](lean/ReciprocalSums.lean) · [Quantitative theorems](lean/ReciprocalSums/Quantitative/Theorems.lean) · [Mathematical modules](lean/ReciprocalSums) · [Source inventory](lean/sources.tsv) · [Third-party credits and licenses](THIRD_PARTY.md) · [GitHub Actions](https://github.com/HuaHuaOfficial/math/actions)
 
-The original [v1.0.0 snapshot](https://github.com/HuaHuaOfficial/math/releases/tag/v1.0.0) and the preprint DOI refer to the initial publication. The linked manuscript and Lean sources in this repository include the subsequent quantitative formalization.
+The [v1.1.0 release](https://github.com/HuaHuaOfficial/math/releases/tag/v1.1.0) includes the revised preprint and the Lean proofs of Theorems 6.1 and 10.1. The original [v1.0.0 snapshot](https://github.com/HuaHuaOfficial/math/releases/tag/v1.0.0) remains available.
 
 ## Declaration of AI-assisted research
 
